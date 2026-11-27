@@ -63,7 +63,12 @@ export function initDroplet() {
   const tick = () => {
     raf = 0;
     let tx = px, ty = py, tw = SIZE, th = SIZE, tr = SIZE / 2;
-    if (target && target.isConnected) {
+    // A button that has just been hidden (like the gate's) lets the drop go.
+    if (target && (!target.isConnected || !target.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }))) {
+      target = null;
+      d.classList.remove('is-melted');
+    }
+    if (target) {
       const r = target.getBoundingClientRect();
       const cs = getComputedStyle(target);
       // Melted onto the button, but still leaning towards the pointer like a drop of water.

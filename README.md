@@ -39,7 +39,19 @@ o `software`), pon su imagen en `public/img/` y su texto en inglés en `en.ts`.
   expresiones (párpados, boca, audífonos, control) y `src/scripts/puppet.ts` las animaciones
   (parpadeo, mirar, reír, pensar, idea, construir, celebrar, dormir, viajar y la intro original).
 
-Si cambias el PSD, vuelve a correr los dos scripts.
+Si cambias el PSD, vuelve a correr los dos scripts. Las piezas del personaje no van dentro del HTML:
+`src/pages/puppet-sprite.svg.ts` las publica como `/puppet-sprite.svg` y `src/scripts/sprite.ts` las carga
+cuando la página termina de cargar.
+
+## Rendimiento y accesibilidad
+
+- **Fuentes** en `public/fonts/` (licencia SIL OFL), recortadas con fontTools a los caracteres del sitio y
+  a los grosores y anchos que usa. Las dos caras de cada familia en `global.css` deben declarar los mismos
+  rangos de `font-weight`/`font-stretch`, o Chrome no las combina y usa una fuente del sistema.
+- **Imágenes de cartuchos**: miniaturas en `public/img/cart/` (480 y 240 px). Al agregar un proyecto, crea
+  las suyas con el mismo nombre que su póster.
+- **La puerta del inicio**: mientras está cerrada, lo de abajo no se dibuja (`content-visibility`) y las
+  escenas de scroll, la consola y los personajes esperan a la entrada (`whenInside` en `src/scripts/gate.ts`).
 
 ## Mundo en Blender
 

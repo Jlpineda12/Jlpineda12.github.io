@@ -1,3 +1,47 @@
+/* Fonts, served from /fonts (SIL Open Font License, see /fonts/LICENSE-*.txt).
+   The main files hold only what the site writes (Spanish, English, punctuation, arrows) and only the
+   weights and widths it uses: TikTok Sans 400-900 at 100-150% width, Caveat 600-700. Anything else
+   falls through to the Latin Extended files. Made with fontTools (pyftsubset, varLib.instancer).
+   Both faces of a family must declare the same weight and width ranges: Chrome only joins faces
+   whose descriptors match, and otherwise picks one face and falls back to a system font. */
+@font-face {
+  font-family: 'TikTok Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  font-stretch: 100% 150%;
+  src: url('/fonts/tiktok-sans-latin.woff2') format('woff2-variations');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2027, U+2030-203A, U+20AC, U+2122, U+2190-2199, U+21BB, U+25B6, U+25C0, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'TikTok Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  font-stretch: 100% 150%;
+  src: url('/fonts/tiktok-sans-latin-ext-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 700;
+  src: url('/fonts/caveat-latin.woff2') format('woff2-variations');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2027, U+2030-203A, U+20AC, U+2122, U+2190-2199, U+21BB, U+25B6, U+25C0, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 700;
+  src: url('/fonts/caveat-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 /* Colours come from the character: sky (headphone stripe), peach (skin), red (shirt), ink (hair). */
 :root {
   --sky: #7c90da;
@@ -607,4 +651,13 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .droplet,
   .drop-ripple { display: none; }
+}
+
+/* While the entrance gate is closed nothing below the hero can be seen, so the browser skips
+   laying it out and painting it: the first screen is ready much sooner. Scanning in (or any way in)
+   removes html.gate and it all renders; scripts/motion.ts then re-measures the scroll scenes. */
+html.gate main,
+html.gate .footer {
+  content-visibility: hidden;
+  contain-intrinsic-size: auto 100vh;
 }

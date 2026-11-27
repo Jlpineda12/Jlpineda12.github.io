@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { whenInside } from './gate';
 
 gsap.registerPlugin(ScrollTrigger);
 // Keep animations on real time even when frames arrive slowly (background tabs, slow phones).
@@ -83,9 +84,9 @@ function cloudTravel() {
   wipe.setAttribute('aria-hidden', 'true');
   wipe.innerHTML = `
     <div class="cw-band">
-      <img class="cw-edge cw-l" src="${base}world/nube.webp" alt="" />
-      <img class="cw-edge cw-r" src="${base}world/nube.webp" alt="" />
-      <p class="cw-label"><img src="${base}favicon.png" alt="" /><span>Viajando a</span> <strong></strong></p>
+      <img class="cw-edge cw-l" src="${base}world/nube.webp" alt="" loading="lazy" decoding="async" />
+      <img class="cw-edge cw-r" src="${base}world/nube.webp" alt="" loading="lazy" decoding="async" />
+      <p class="cw-label"><img src="${base}img/head.webp" width="96" height="96" alt="" loading="lazy" decoding="async" /><span>Viajando a</span> <strong></strong></p>
     </div>`;
   document.body.appendChild(wipe);
   const label = wipe.querySelector('strong')!;
@@ -124,6 +125,13 @@ function cloudTravel() {
 }
 
 export function initMotion() {
+  // Through the entrance gate: the rest of the page has just been laid out for the first time.
+  window.addEventListener('jlp-enter', () =>
+    requestAnimationFrame(() => {
+      fitText();
+      ScrollTrigger.refresh();
+    }),
+  );
   cloudTravel();
   fitText();
   document.fonts?.ready.then(() => {
@@ -132,5 +140,5 @@ export function initMotion() {
   });
   window.addEventListener('resize', fitText);
   reveals();
-  parallax();
+  whenInside(parallax);
 }

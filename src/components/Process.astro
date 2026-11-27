@@ -291,6 +291,7 @@ const doing: Record<string, string> = ui.doing;
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { mountPuppet, type Anim } from '../scripts/puppet';
+  import { whenInside } from '../scripts/gate';
 
   gsap.registerPlugin(ScrollTrigger);
   // The phone address bar showing or hiding should not restart the pinned trip.
@@ -305,7 +306,8 @@ const doing: Record<string, string> = ui.doing;
   const stops = [...(section?.querySelectorAll<HTMLElement>('.stop') ?? [])];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (section && track && svg && bg && fg && canvas && say) {
+  // The pinned trip is set up once the visitor is through the entrance gate (it can't be seen before).
+  if (section && track && svg && bg && fg && canvas && say) whenInside(() => {
     const mm = gsap.matchMedia();
     mm.add('all', () => {
       const puppet = mountPuppet(canvas, 'idle');
@@ -418,5 +420,5 @@ const doing: Record<string, string> = ui.doing;
       });
       return () => tween.scrollTrigger?.kill();
     });
-  }
+  });
 </script>

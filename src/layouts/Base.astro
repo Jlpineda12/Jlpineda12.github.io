@@ -22,6 +22,8 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
     <link rel="alternate" hreflang="en" href={alt('en')} />
     <link rel="alternate" hreflang="x-default" href={alt('es')} />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}favicon.png`} />
+    <link rel="sitemap" type="application/xml" href={`${base}sitemap.xml`} />
     <meta name="theme-color" content="#f3f2ee" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
@@ -29,10 +31,19 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
     <meta property="og:description" content={site.description} />
     <meta property="og:image" content={og} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.title} />
+    <meta property="og:site_name" content={`${site.name.first} ${site.name.last}`} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_CO'} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600..700&family=TikTok+Sans:wdth,wght@100..150,400..900&display=swap" rel="stylesheet" />
+    <meta name="twitter:title" content={site.title} />
+    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:image" content={og} />
+    <!-- The fonts live on the site (no third-party request blocking the first paint); the Latin
+         files are preloaded so the text paints in them straight away. -->
+    <link rel="preload" href={`${base}fonts/tiktok-sans-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/caveat-latin.woff2`} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // The hero is a gate you scan your way through, once per visit. A link to a chapter skips it.
       (function () {

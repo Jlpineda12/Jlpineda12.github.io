@@ -68,6 +68,7 @@ export function initLanyard(): Lanyard | null {
     const sl = Math.min(len, L0);
     root.style.setProperty('--sa', `${sa.toFixed(2)}deg`);
     root.style.setProperty('--strap-len', `${sl.toFixed(1)}px`);
+    root.style.setProperty('--sy', ((Math.max(0, sl) + 4) / (L0 + 4)).toFixed(4));
     if (cord) {
       const ex = -sl * Math.sin(sa * D2R), ey = sl * Math.cos(sa * D2R);
       const cx = -len * Math.sin(a * D2R), cy = len * Math.cos(a * D2R);
@@ -180,8 +181,9 @@ export function initLanyard(): Lanyard | null {
     return api;
   }
 
-  // Drop in from above the screen, landing with a bounce on the strap.
-  len = -L0 * 2.4;
+  // Settle in: the card starts a little high (already on screen, so it paints straight away) and
+  // lands with a bounce on the strap. A new lap drops it from above the screen instead.
+  len = L0 * 0.35;
   vl = 0;
   a = 9;
   b = -6;
@@ -315,8 +317,7 @@ export function initLanyard(): Lanyard | null {
     wake();
   });
 
-  // Wait a beat so the drop is seen.
   render();
-  setTimeout(wake, 250);
+  wake();
   return api;
 }

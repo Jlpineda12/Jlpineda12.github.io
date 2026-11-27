@@ -5,10 +5,11 @@ interface Props { lang: Lang; dark?: boolean }
 const { lang, dark = false } = Astro.props;
 const other: Lang = lang === 'es' ? 'en' : 'es';
 ---
-<a class:list={['lang-switch', { dark }]} href={homeUrl(other)} hreflang={other} lang={other}
-  aria-label={t(lang).switchTo} data-lang-switch>
-  <span class:list={['opt', { on: lang === 'es' }]}>ES</span>
-  <span class:list={['opt', { on: lang === 'en' }]}>EN</span>
+<!-- Read aloud as the other language's name ("English" / "Español"); the ES|EN toggle is visual. -->
+<a class:list={['lang-switch', { dark }]} href={homeUrl(other)} hreflang={other} lang={other} data-lang-switch>
+  <span class="sr-only">{t(lang).switchTo}</span>
+  <span class:list={['opt', { on: lang === 'es' }]} aria-hidden="true">ES</span>
+  <span class:list={['opt', { on: lang === 'en' }]} aria-hidden="true">EN</span>
   <span class="knob" aria-hidden="true" style={`--x:${lang === 'es' ? 0 : 1}`}></span>
 </a>
 

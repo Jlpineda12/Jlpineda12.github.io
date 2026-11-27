@@ -31,13 +31,13 @@ const stars = [
   </div>
 
   <header class="nav wrap">
-    <a class="id" href="#inicio" aria-label={`José Luis Pineda, ${ui.home}`}>
+    <a class="id" href="#inicio">
       <span class="id-face" aria-hidden="true">
         <Puppet pose="calm" live={false} class="f-calm" />
         <Puppet pose="celebrate" live={false} class="f-joy" />
       </span>
       <span class="id-text">
-        <span class="id-name">José Luis</span>
+        <span class="id-name">José Luis<span class="sr-only"> Pineda</span></span>
         <span class="id-status"><span class="dot" aria-hidden="true"></span>{ui.available}</span>
       </span>
     </a>
@@ -53,7 +53,8 @@ const stars = [
   </header>
 
   <div class="lanyard" data-lanyard>
-    <div class="strap" aria-hidden="true"><span class="reel"></span></div>
+    <div class="strap" aria-hidden="true"></div>
+    <span class="reel" aria-hidden="true"></span>
     <span class="cord" aria-hidden="true"></span>
     <div class="swing">
       <svg class="clip" viewBox="0 0 60 92" aria-hidden="true">
@@ -64,7 +65,8 @@ const stars = [
       </svg>
       <div class="badge">
         <div class="badge-card cid">
-          <img src={`${base}img/creative-id.webp`} width="889" height="575" fetchpriority="high" alt={ui.cidAlt} draggable="false" />
+          <img src={`${base}img/creative-id.webp`} srcset={`${base}img/creative-id-480.webp 480w, ${base}img/creative-id-720.webp 720w, ${base}img/creative-id.webp 889w`}
+            sizes="(max-width: 760px) 92vw, min(34vw, 500px)" width="889" height="575" fetchpriority="high" alt={ui.cidAlt} draggable="false" />
           <span class="slot" aria-hidden="true"></span>
           <span class="scan-beam" aria-hidden="true"></span>
           <span class="pass-stamp" aria-hidden="true"><b>{ui.reader.stamp}</b><small>{ui.reader.lap} 01</small></span>
@@ -77,10 +79,12 @@ const stars = [
   <div class="hero-copy wrap">
     <h1 class="hero-title" id="hero-title" style="--i:0">
       <span class="sr-only">{site.name.first} {site.name.last}, {site.role}.</span>
-      <video class="title-mg" autoplay muted loop playsinline preload="auto" aria-hidden="true"
-        poster={`${base}video/title-${lang}.jpg`} width="1440" height="720">
+      <!-- Its still (data-poster) is only fetched once the gate is open; without JS it's an image. -->
+      <video class="title-mg" muted loop playsinline preload="none" aria-hidden="true"
+        data-poster={`${base}video/title-${lang}.webp`} width="1440" height="720">
         <source src={`${base}video/title-${lang}.mp4`} type="video/mp4" />
       </video>
+      <noscript><img class="title-mg" src={`${base}video/title-${lang}.webp`} width="1440" height="720" alt="" /></noscript>
     </h1>
     <p class="hero-tag" style="--i:1">{ui.heroTag}</p>
     <p class="hero-actions" style="--i:2">
@@ -225,7 +229,8 @@ const stars = [
     height: 44px;
     border-radius: 50%;
     overflow: hidden;
-    background: var(--sky);
+    /* A small picture of him until the drawing's pieces have loaded (scripts/sprite.ts). */
+    background: var(--sky) url('/img/head.webp') center / 108% no-repeat;
     flex: none;
     transition: transform 0.4s var(--ease-spring);
   }
@@ -242,6 +247,7 @@ const stars = [
   }
 
   .id-face :global(.f-joy) { opacity: 0; }
+  :global(.has-sprite) .id-face { background-image: none; }
   .id:hover .id-face { transform: rotate(-8deg) scale(1.08); }
   .id:hover .id-face :global(.f-joy) { opacity: 1; }
   .id:hover .id-face :global(.f-calm) { opacity: 0; }
@@ -308,11 +314,12 @@ const stars = [
   .lanyard {
     position: absolute;
     z-index: 2;
-    left: var(--anchor, 50%);
+    left: 50%;
     top: 0;
     width: 0;
     height: 0;
-    transition: left 1s var(--ease-out);
+    translate: var(--anchor-x, 0px) 0;
+    transition: translate 1s var(--ease-out);
   }
 
   .swing {
@@ -329,9 +336,11 @@ const stars = [
     left: -15px;
     top: -20px;
     width: 30px;
-    height: calc(var(--strap-len, var(--strap)) + 24px);
+    /* A fixed height, stretched with scale: moving it never shifts the layout. */
+    height: calc(var(--strap) + 24px);
     transform-origin: 15px 20px;
     rotate: var(--sa, 0deg);
+    scale: 1 var(--sy, 1);
     background:
       linear-gradient(90deg, #00000026 0 3px, #0000 3px calc(100% - 3px), #00000026 0),
       repeating-linear-gradient(0deg, #ffffff12 0 2px, #0000 2px 5px),
@@ -341,8 +350,10 @@ const stars = [
   /* The badge reel at the end of the strap; past it, a thin cord pulls out. */
   .reel {
     position: absolute;
-    left: -2px;
-    top: calc(100% - 18px);
+    left: -17px;
+    top: -17px;
+    transform-origin: 17px 17px;
+    transform: rotate(var(--sa, 0deg)) translateY(var(--strap-len, var(--strap)));
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -367,7 +378,8 @@ const stars = [
   .clip {
     position: absolute;
     left: -21px;
-    top: calc(var(--len) - 6px);
+    top: -6px;
+    translate: 0 var(--len);
     width: 42px;
     max-width: none;
     height: auto;
@@ -378,7 +390,8 @@ const stars = [
   .badge {
     position: absolute;
     left: calc(var(--badge-w) / -2);
-    top: calc(var(--len) + 50px);
+    top: 50px;
+    translate: 0 var(--len);
     width: var(--badge-w);
     height: var(--badge-h);
     transform-origin: 50% -30px;
@@ -696,6 +709,8 @@ const stars = [
     width: min(100%, 620px);
   }
 
+  :global(html:not(.js)) video.title-mg { display: none; }
+
   .title-mg {
     width: 100%;
     height: auto;
@@ -738,13 +753,17 @@ const stars = [
   :global(html.gate) { overflow: hidden; }
   :global(.gate) .hero { height: 100svh; }
 
+  /* The <h1> itself stays in place (the name, for screen readers, is always there); what is hidden
+     at the gate is its video and the rest of the copy. */
   .gated,
-  .hero-copy > * {
+  .hero-copy > :not(.hero-title),
+  .hero-title > video {
     transition: opacity 0.6s var(--ease-out) calc(0.25s + var(--i, 0) * 0.12s), translate 0.8s var(--ease-out) calc(0.25s + var(--i, 0) * 0.12s), visibility 0s;
   }
 
   :global(.gate) .gated,
-  :global(.gate) .hero-copy > * {
+  :global(.gate) .hero-copy > :not(.hero-title),
+  :global(.gate) .hero-title > video {
     opacity: 0;
     visibility: hidden;
     translate: 0 18px;
@@ -764,11 +783,13 @@ const stars = [
   }
 
   :global(html:not(.gate)) .reader { translate: -50% 40px; }
+  /* Chrome keeps painting an SVG backdrop filter on a hidden element: drop it once the gate is open. */
+  :global(html:not(.gate)) .reader-body { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 
   /* Wide screens: once inside, the card slides right and the name takes the left. */
   @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
     :global(html:not(.gate)) .hero {
-      --anchor: 71%;
+      --anchor-x: 21vw;
     }
 
     .hero-copy {
@@ -813,7 +834,15 @@ const stars = [
   }
 
   @media (max-width: 520px) {
-    .id-text { display: none; }
+    /* Hidden from sight on small phones, but still the link's name for screen readers. */
+    .id-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
     .id { padding: 5px; }
   }
 </style>
@@ -833,15 +862,29 @@ const stars = [
       hero.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
     });
   }
-  // The title loop plays only while it is on screen, and never with reduced motion.
-  const mg = document.querySelector<HTMLVideoElement>('.title-mg');
-  if (mg) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      mg.removeAttribute('autoplay');
-      mg.pause();
-    } else {
-      new IntersectionObserver((e) => (e[0].isIntersecting ? mg.play().catch(() => {}) : mg.pause())).observe(mg);
-    }
+  // The title loop: nothing is downloaded while the gate is closed (only its still), it plays only
+  // while on screen, and never with reduced motion.
+  const mg = document.querySelector<HTMLVideoElement>('video.title-mg');
+  // Reduced motion: just the still.
+  if (mg && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const show = () => mg.dataset.poster && (mg.poster = mg.dataset.poster);
+    if (!document.documentElement.classList.contains('gate')) show();
+    window.addEventListener('jlp-enter', show);
+  }
+  if (mg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let seen = false;
+    const gated = () => document.documentElement.classList.contains('gate');
+    const still = () => {
+      if (!mg.poster && mg.dataset.poster) mg.poster = mg.dataset.poster;
+    };
+    if (!gated()) still();
+    window.addEventListener('jlp-enter', still);
+    const sync = () => (seen && !gated() ? mg.play().catch(() => {}) : mg.pause());
+    new IntersectionObserver((e) => {
+      seen = e[0].isIntersecting;
+      sync();
+    }).observe(mg);
+    window.addEventListener('jlp-enter', () => setTimeout(sync, 50));
   }
   // The greeting on the tape; a new lap gets a welcome back. (The reader writes on it too.)
   const tape = document.querySelector<HTMLElement>('.badge .bubble');

@@ -2,6 +2,7 @@
 // timeline over the real parts: lids (lens frames), pupils, the 14 mouths, headphones and hands.
 import { gsap } from 'gsap';
 import { POSES, type Pose, type PoseDef } from './poses';
+import { whenInside } from './gate';
 
 export type Anim = 'idle' | 'happy' | 'sleep' | 'travel' | 'listen' | 'think' | 'idea' | 'build' | 'celebrate' | 'story' | 'learn' | 'play' | 'pose' | 'vr' | 'wake' | 'wait' | 'code' | 'sculpt';
 export type Puppet = {
@@ -428,14 +429,23 @@ export function mountPuppet(svg: SVGSVGElement, start: Anim = 'idle', opts: { fo
     await intro();
   };
 
-  apply();
-  scheduleBlink();
+  // Puppets below the hero start once the visitor is through the entrance gate: until then they
+  // can't be seen, and setting them up would make the browser lay out the hidden page. Meanwhile
+  // they show the still pose drawn in the markup.
+  let started = false;
+  const begin = () => {
+    started = true;
+    apply();
+    scheduleBlink();
+  };
+  if (svg.closest('.hero')) begin();
+  else whenInside(begin);
 
   return {
     play(a) {
       if (a === state) return;
       state = a;
-      apply();
+      if (started) apply();
     },
     current: () => state,
     intro,

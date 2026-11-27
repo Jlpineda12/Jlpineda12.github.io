@@ -7,5 +7,6 @@ export default defineConfig({
   site: process.env.SITE || 'https://jlpineda12.github.io',
   base: process.env.BASE_PATH || '/',
   trailingSlash: 'ignore',
-  build: { assets: 'assets' },
+  // CSS goes inline in the page: one request less before the first paint.
+  build: { assets: 'assets', inlineStylesheets: 'always' },
 });

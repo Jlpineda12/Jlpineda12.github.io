@@ -9,13 +9,11 @@ import Inventory from './Inventory.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
 import Journey from './Journey.astro';
-import PuppetSprite from './PuppetSprite.astro';
 import type { Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
 <Base lang={lang}>
-  <PuppetSprite />
   <Hero lang={lang} />
   <main id="contenido">
     <About lang={lang} />
@@ -34,6 +32,8 @@ const { lang } = Astro.props;
   import { initMotion } from '../scripts/motion';
   import { initRewind } from '../scripts/rewind';
   import { initDroplet } from '../scripts/droplet';
+  import { loadSprite } from '../scripts/sprite';
+  loadSprite();
   initMotion();
   initRewind();
   initDroplet();

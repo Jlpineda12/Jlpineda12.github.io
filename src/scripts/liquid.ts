@@ -13,7 +13,12 @@ const chromium = () =>
   );
 
 // Each pixel's displacement points along the edge's normal: strong at the rim, none inside the bezel.
-function drawMap(w: number, h: number, r: number, bezel: number) {
+// Drawn at half size (the filter stretches it back to the panel): a quarter of the work, same look.
+function drawMap(fw: number, fh: number, fr: number, fbezel: number) {
+  const k = 0.5;
+  const w = Math.max(2, Math.round(fw * k)), h = Math.max(2, Math.round(fh * k));
+  let r = fr * k;
+  const bezel = Math.max(1, fbezel * k);
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -94,9 +99,13 @@ export function liquid(el: HTMLElement, { bezel = 24, scale = 46, blur = 1.2 } =
   update();
 }
 
+// Set up when the browser has a free moment, so it never competes with the first paint.
 export function initLiquid() {
-  document.querySelectorAll<HTMLElement>('[data-liquid]').forEach((el) => {
-    const o = el.dataset.liquid ? JSON.parse(el.dataset.liquid) : {};
-    liquid(el, o);
-  });
+  const run = () =>
+    document.querySelectorAll<HTMLElement>('[data-liquid]').forEach((el) => {
+      const o = el.dataset.liquid ? JSON.parse(el.dataset.liquid) : {};
+      liquid(el, o);
+    });
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2500 });
+  else setTimeout(run, 600);
 }
