@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import displayFont from '@fontsource/changa-one/files/changa-one-latin-400-normal.woff2?url';
 import { getData, homeUrl, t, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,7 +15,7 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{site.title}</title>
     <meta name="description" content={site.description} />
     <link rel="canonical" href={canonical} />
@@ -23,7 +24,7 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
     <link rel="alternate" hreflang="x-default" href={alt('es')} />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} />
     <link rel="apple-touch-icon" href={`${base}favicon.png`} />
-    <meta name="theme-color" content="#3d4ccf" />
+    <meta name="theme-color" content="#ecebe6" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
     <meta property="og:title" content={site.title} />
@@ -31,42 +32,22 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
     <meta property="og:image" content={og} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Caveat:wght@600..700&family=TikTok+Sans:wdth,wght@100..150,400..900&display=swap" rel="stylesheet" />
-    <script is:inline>
-      // Every time the home page loads, the intro plays (his name animates in). A link straight to a
-      // chapter (#…) or reduced motion skips it.
-      (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        // Until the deck (scripts/fullpage.ts) takes over, only the chapter you arrive at is laid
-        // out, so the others don't fetch their pictures before they are needed.
-        try {
-          var start = (location.hash.slice(1) || 'inicio').replace(/[^a-z0-9-]/gi, '');
-          var st = document.createElement('style');
-          st.id = 'fp-boot';
-          st.textContent = '[data-deck]>[data-slide]:not([data-slide="' + start + '"]){display:none}';
-          document.head.appendChild(st);
-        } catch (e) {}
-        if (location.hash) return;
-        try {
-          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro');
-        } catch (e) {}
-      })();
-    </script>
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: `${site.name.first} ${site.name.last}`,
       jobTitle: site.role,
       url: canonical,
+      email: `mailto:${site.email}`,
       alumniOf: 'Universidad Militar Nueva Granada',
+      knowsAbout: ['Game development', '3D modelling', 'Augmented reality', 'Virtual reality', 'UI/UX design', 'Software engineering'],
       address: { '@type': 'PostalAddress', addressLocality: 'Bogotá', addressCountry: 'CO' },
       sameAs: site.socials.map((s) => s.url),
     })} />
   </head>
-  <body data-rewind-label={ui.rewinding}>
+  <body>
     <a class="skip" href="#contenido">{ui.skip}</a>
     <slot />
   </body>

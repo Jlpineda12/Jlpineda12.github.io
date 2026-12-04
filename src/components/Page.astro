@@ -1,43 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
 import Hero from './Hero.astro';
-import Studio from './Studio.astro';
-import Console from './Console.astro';
-import Process from './Process.astro';
-import Tools from './Tools.astro';
-import Contact from './Contact.astro';
-import Journey from './Journey.astro';
-import PuppetSprite from './PuppetSprite.astro';
-import { getData, t, type Lang } from '../i18n';
+import type { Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const ui = t(lang);
-const { projects } = getData(lang);
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-// The cartridge the projects arrive in shows a few of them on its label.
-const txArt = projects.slice(0, 5).map((p) => base + p.poster).join(',');
-const txSub = `${projects.length} ${ui.candid.txSub}`;
 ---
 <Base lang={lang}>
-  <PuppetSprite />
-  <!-- The site is a deck of screens (scripts/fullpage.ts): one chapter per screen, each entered
-       through its own transition (data-tx, scripts/transitions.ts). Without scripts they stack. -->
-  <main id="contenido" class="deck" data-deck>
-    <div class="slide" data-slide="inicio" data-title={ui.home}><Hero lang={lang} /></div>
-    <div class="slide" data-slide="quien-soy" data-title={ui.navAbout} data-tx="dive"><Studio lang={lang} /></div>
-    <div class="slide" data-slide="proyectos" data-title={ui.navWorlds} data-tx="boot" data-tx-art={txArt} data-tx-sub={txSub}><Console lang={lang} /></div>
-    <div class="slide" data-slide="como-trabajo" data-title={ui.navProcess} data-tx="page"><Process lang={lang} /></div>
-    <div class="slide" data-slide="inventario" data-title={ui.candid.tools} data-tx="stick"><Tools lang={lang} /></div>
-    <div class="slide" data-slide="contacto" data-title={ui.navContact} data-tx="postcard"><Contact lang={lang} /></div>
+  <Header lang={lang} />
+  <main id="contenido" tabindex="-1">
+    <Hero lang={lang} />
   </main>
-  <Journey lang={lang} />
 </Base>
 
 <script>
-  import { initMotion } from '../scripts/motion';
-  import { initRewind } from '../scripts/rewind';
-  import { initFullpage } from '../scripts/fullpage';
-  initMotion();
-  initRewind();
-  initFullpage();
+  import { initUi } from '../scripts/ui';
+  initUi();
+
+  // The 3D character loads after the page is usable, and only where it makes sense:
+  // WebGL available and the visitor hasn't asked to save data.
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const gl = (() => {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  })();
+  if (gl && !conn?.saveData) {
+    const go = () => import('../scripts/stage').then((m) => m.mountStage(base)).catch((e) => console.warn('3D off:', e));
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
+    if (document.readyState === 'complete') idle(go);
+    else addEventListener('load', () => idle(go), { once: true });
+  }
 </script>

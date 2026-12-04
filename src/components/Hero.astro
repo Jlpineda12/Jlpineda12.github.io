@@ -1,777 +1,165 @@
 ---
-// The first screen. An intro in the spirit of a title card: on cream, José's little mark wobbles at
-// the bottom; his letters fly out of it along arcs and set into his name, inked black; then a cut
-// to colour: puffy 3D letters made in Blender (blender/hero3d.py), his own face as the "O", over a
-// surface of moving liquid glass (scripts/liquidbg.ts). A glass lens magnifies the name.
-// Under it, the way into the page: "Start the journey". His Creative ID is waiting in "About me".
-import Puppet from './Puppet.astro';
+// Opening scene: the name in the chunky display face, a short line in whisper weight, and José
+// in 3D standing in front of a big azure globe on a checkerboard floor — the one element that
+// breaks the gallery grid. Until WebGL is ready (or without it) a still render stands in.
+import Doodle from './Doodle.astro';
 import { getData, t, type Lang } from '../i18n';
-import LangSwitch from './LangSwitch.astro';
-import h3d from '../data/hero3d.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const { site } = getData(lang);
 const ui = t(lang);
-const h = ui.hero3d;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const L = h3d.letters as Record<string, { w: number; h: number; x0: number; y0: number }>;
-const lines = [['J', 'O', 'S', 'E-acute', ' ', 'L', 'U', 'I', 'S'], ['P', 'I', 'N', 'E', 'D', 'A']];
-const ls = (k: string) => `--w:${L[k].w};--h:${L[k].h};--y0:${L[k].y0}`;
+const ticker = lang === 'es'
+  ? ['Videojuegos', 'Modelado 3D', 'Realidad aumentada', 'Realidad virtual', 'Software e IA', 'Diseño UI/UX', 'QA Testing']
+  : ['Video games', '3D modelling', 'Augmented reality', 'Virtual reality', 'Software & AI', 'UI/UX design', 'QA testing'];
 ---
-<section class="hero" id="inicio" aria-labelledby="hero-title" data-scene="hero">
-  <canvas class="liquid-bg" aria-hidden="true"></canvas>
-  <header class="nav wrap">
-    <nav aria-label={ui.chapters}>
-      <ul class="glass" data-liquid='{"bezel":16,"scale":30}'>
-        <li class="li-lang"><LangSwitch lang={lang} /></li>
-      </ul>
-    </nav>
-  </header>
-
-  <div class="stage">
-    <div class="name-wrap">
-      <h1 class="name" id="hero-title" aria-label={`${site.name.first} ${site.name.last}`}>
-        {lines.map((line) => (
-          <span class="line" aria-hidden="true">
-            {line.map((k) =>
-              k === ' ' ? <span class="sp"></span>
-              : k === 'O' ? (
-                <span class="ch face" style={ls('O')}>
-                  <span class="face-in"><Puppet pose="calm" view="450 660 780 700" class="face-pp" /></span>
-                </span>
-              ) : (
-                <img class="ch" src={`${base}hero/l-${k}.webp`} style={ls(k)} alt="" draggable="false"
-                  width={Math.round(L[k].w * 420)} height={Math.round(L[k].h * 420)} fetchpriority="high" />
-              ))}
-          </span>
-        ))}
-      </h1>
-      <!-- What he is, rolling like a slot reel: engineer first, then the rest. -->
-      <p class="tagline">
-        <span class="roll" aria-hidden="true"><span class="roll-in">{[...h.words, h.words[0]].map((w) => <span>{w}</span>)}</span></span>
-        <span class="sr-only">{h.words.join(', ')}</span>
-      </p>
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="pixel hero-kicker" data-reveal>{ui.hero.kicker}</p>
+    <h1 class="display hero-title" id="hero-title">
+      <span class="ht-line" data-reveal style="--d:.05s">{site.name.first}</span>
+      <span class="ht-line" data-reveal style="--d:.12s">{site.name.last}</span>
+    </h1>
+    <p class="hero-lede" data-reveal style="--d:.2s" set:html={ui.hero.lede} />
+    <div class="hero-cta" data-reveal style="--d:.28s">
+      <a class="btn" href="#trabajo">{ui.hero.work}</a>
+      <a class="btn btn-line" href="#contacto">{ui.hero.talk}</a>
     </div>
-
-    <div class="lens" aria-hidden="true"><div class="lens-in"></div><span class="lens-shine"></span></div>
+    <ul class="hero-meta pixel" role="list" data-reveal style="--d:.34s">
+      <li><span class="dot" aria-hidden="true"></span>{ui.hero.open}</li>
+      <li>Bogotá, CO</li>
+      <li>ES · EN</li>
+    </ul>
   </div>
 
-  <div class="scroll-cue" aria-hidden="true">
-    <span class="mouse"><i></i></span>
-    <span class="cue-text">{h.scrollCue}</span>
+  <div class="hero-stage">
+    <div class="globe" aria-hidden="true"></div>
+    <div class="floor checker" aria-hidden="true"></div>
+    <div class="stk stk-1"><Doodle kind="pad" /></div>
+    <div class="stk stk-2"><Doodle kind="cube" /></div>
+    <div class="stk stk-3"><Doodle kind="visor" /></div>
+    <div class="stk stk-4"><Doodle kind="code" /></div>
+    <div class="stk stk-5"><Doodle kind="spark" /></div>
+    <div class="stage-slot" data-slot="hero" data-frame="full" data-act="hello" role="img" aria-label={ui.hero.charLabel}>
+      <img class="stage-poster" src={`${base}character/pose-hello.webp`} alt="" width="600" height="900" fetchpriority="high" />
+    </div>
+    <button class="poke pixel" type="button" data-poke data-lines={JSON.stringify(ui.hero.pokeAgain)}>
+      <span data-poke-text>{ui.hero.poke}</span>
+    </button>
   </div>
 
-
-  <div class="intro" aria-hidden="true">
-    <div class="intro-paper">
-      <div class="intro-mark">
-        <span class="intro-face"><Puppet pose="calm" view="430 640 820 900" live={false} /></span>
-        <span class="intro-word">{'José Luis Pineda'.split('').map((c, i) => <span style={`--i:${i}`}>{c === ' ' ? '\u00a0' : c}</span>)}<sup>®</sup></span>
-      </div>
-      <svg class="intro-edge" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 0 H1440 V60 C1200 120 960 0 720 60 C480 120 240 0 0 60 Z" /></svg>
+  <div class="ticker" aria-hidden="true">
+    <div class="tk-track">
+      {[0, 1].map(() => (
+        <span class="tk-run">{[...ticker, ...ticker].map((w) => <span class="tk-item display">{w}<span class="tk-star">✦</span></span>)}</span>
+      ))}
     </div>
-    <button class="intro-skip" type="button" tabindex="-1">{h.skipIntro}</button>
   </div>
 </section>
 
 <style>
-  /* ---------- Navigation ---------- */
-  .nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 18px;
-    position: relative;
-    z-index: 3;
-  }
-
-  /* The menu is a liquid-glass bar; inside it the links are plain handwriting that lights up. */
-  .nav ul {
-    display: flex;
-    gap: clamp(2px, 0.6vw, 8px);
-    align-items: center;
-    padding: 5px;
-    border-radius: 999px;
-  }
-
-  .nav :global(.sketch-pill)::before {
-    border-color: transparent;
-    border-radius: 999px;
-    rotate: 0deg;
-    inset: 0;
-  }
-
-  .nav :global(.sketch-pill):hover::before,
-  .nav :global(.sketch-pill):focus-visible::before {
-    inset: 0;
-    rotate: 0deg;
-    background: #ffffffb3;
-    box-shadow: inset 0 1px 0 #fff, 0 4px 10px -4px #2a2a2e40;
-  }
-
-  .nav :global(.lang-switch) { background: #ffffff8c; }
-
-  /* José's tag: his face and name in a box drawn with a pen. */
-  .id {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 14px 6px 6px;
-    text-decoration: none;
-    isolation: isolate;
-  }
-
-  .id::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--paper);
-    border: 2.5px solid var(--ink);
-    border-radius: 10px 14px 9px 12px;
-    box-shadow: 3px 3px 0 var(--ink);
-    rotate: -1.2deg;
-    transition: rotate 0.3s var(--ease-spring);
-  }
-
-  .id:hover::before {
-    rotate: 1deg;
-  }
-
-  .id-face {
-    display: block;
-    position: relative;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--sky);
-    flex: none;
-    transition: transform 0.4s var(--ease-spring);
-  }
-
-  .id-face :global(.pp) {
-    position: absolute;
-    left: 50%;
-    bottom: -30%;
-    width: 140%;
-    max-width: none;
-    height: auto;
-    translate: -50% 0;
-    transition: opacity 0.15s;
-  }
-
-  .id-face :global(.f-joy) { opacity: 0; }
-  .id:hover .id-face { transform: rotate(-8deg) scale(1.08); }
-  .id:hover .id-face :global(.f-joy) { opacity: 1; }
-  .id:hover .id-face :global(.f-calm) { opacity: 0; }
-
-  .id-text {
-    display: grid;
-    line-height: 1.1;
-  }
-
-  .id-name {
-    font-weight: 900;
-    font-stretch: 125%;
-    font-size: 16px;
-    text-transform: uppercase;
-  }
-
-  .id-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--hand);
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #3fbf6f;
-    animation: live 2s ease-out infinite;
-  }
-
-  @keyframes live {
-    0% { box-shadow: 0 0 0 0 #3fbf6faa; }
-    100% { box-shadow: 0 0 0 9px #3fbf6f00; }
-  }
-
-  .nav :global(.lang-switch) {
-    box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #2a2a2e1f;
-  }
-
-  .nav-cta {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: var(--radius);
-    background: var(--ink);
-    color: var(--paper);
-    font-weight: 800;
-    font-size: 15px;
-    text-decoration: none;
-    box-shadow: 3px 3px 0 var(--red);
-    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring);
-  }
-
-  .nav-cta:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 var(--red);
-  }
-
-  /* ---------- The stage ---------- */
   .hero {
-    /* One letter unit: the size the Blender letters are laid out in. */
-    --u: clamp(44px, min(12.6vw, 20svh), 196px);
-    --strap: clamp(70px, 11svh, 130px);
-    --badge-w: min(24vw, 380px, 40svh);
-    --badge-h: calc(var(--badge-w) / 1.546);
-    --anchor: 81%;
-    --lr: clamp(64px, 8vw, 120px);
     position: relative;
-    min-height: 100svh;
-    color: var(--fg);
-    overflow: hidden;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .stage {
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(24px, 4svh, 48px) var(--margin) clamp(110px, 18svh, 200px);
-    transition: opacity 0.3s;
-  }
-
-  /* Until the script has set the scene, so the letters don't flash before they drop. */
-  :global(html.js) .stage:not(.is-ready) {
-    opacity: 0;
-    animation: failsafe 0s 2.5s forwards;
-  }
-
-  @keyframes failsafe { to { opacity: 1; } }
-
-  .name-wrap {
-    position: relative;
-    z-index: 2;
     display: grid;
-    justify-items: start;
-    gap: clamp(10px, 1.6svh, 18px);
-    justify-items: center;
-    /* Its box reaches over the reader on phones: only the real content takes touches. */
-    pointer-events: none;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    min-height: calc(100svh - var(--nav-h) - 34px);
+    border-bottom: 2px solid var(--ink);
   }
-
-  .name-wrap > * { pointer-events: auto; }
-
-  .nav .id { color: var(--ink); }
-
-
-  /* The name: one image per letter, each with its own size and baseline, set like type. */
-  .name {
-    display: grid;
-    gap: calc(var(--u) * 0.16);
-    line-height: 0;
-    margin: 0;
+  .hero-copy {
+    display: flex; flex-direction: column; justify-content: center; gap: 26px;
+    padding: clamp(32px, 6vw, 96px) var(--gut) clamp(96px, 9vw, 130px);
+    position: relative; z-index: 2;
   }
+  .hero-kicker { color: var(--muted); }
+  .hero-title { font-size: clamp(64px, 10.5vw, 188px); display: grid; }
+  .ht-line { display: block; }
+  .ht-line:last-child { color: transparent; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+  @supports not (-webkit-text-stroke: 2px black) { .ht-line:last-child { color: var(--ink); } }
+  .hero-lede { font-size: clamp(19px, 1.7vw, 26px); font-weight: 300; line-height: 1.35; max-width: 30ch; letter-spacing: -.01em; }
+  .hero-lede :global(b) { font-weight: 550; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+  .hero-meta li { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #1a9e5c; box-shadow: 0 0 0 3px rgb(26 158 92 / .22); }
+  @media (prefers-reduced-motion: no-preference) { .dot { animation: pulse 2s ease-in-out infinite; } }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgb(26 158 92 / 0); } }
 
-  .line {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-  }
-
-  .ch {
-    flex: none;
-    display: block;
-    width: calc(var(--w) * var(--u));
-    height: calc(var(--h) * var(--u));
-    max-width: none;
-    margin: 0 calc(var(--u) * -0.105) calc(var(--y0) * var(--u));
-    transform-origin: 50% 88%;
-    user-select: none;
-    -webkit-user-drag: none;
-    filter: drop-shadow(0 calc(var(--u) * 0.06) calc(var(--u) * 0.05) #0b11404d);
-  }
-
-  .line > .ch:first-child { margin-left: calc(var(--u) * -0.12); }
-  .sp { flex: none; width: calc(var(--u) * 0.3); }
-
-  /* A letter you touch wobbles like jelly. */
-  .ch.is-wobble { animation: jelly 0.7s cubic-bezier(0.3, 0.7, 0.4, 1); }
-
-  @keyframes jelly {
-    0% { transform: none; }
-    18% { transform: scale(1.14, 0.84); }
-    36% { transform: scale(0.9, 1.12) translateY(-6%); }
-    54% { transform: scale(1.06, 0.95); }
-    72% { transform: scale(0.98, 1.03); }
-    100% { transform: none; }
-  }
-
-  /* José's head is the O. */
-  .face {
-    position: relative;
-    display: block;
-  }
-
-  .face-in {
-    position: absolute;
-    left: 50%;
-    bottom: calc(var(--u) * 0.15);
-    width: calc(var(--u) * 0.74);
-    translate: -40% 0;
-  }
-
-  .face-in :global(.pp) {
-    width: 100%;
-    height: auto;
-    max-width: none;
-    overflow: visible;
-    filter: drop-shadow(0 calc(var(--u) * 0.05) calc(var(--u) * 0.04) #0b11404d);
-  }
-
-  .btn-glass {
-    display: inline-flex;
-    align-items: center;
-    min-height: 52px;
-    padding: 0 26px;
-    border-radius: var(--radius);
-    color: var(--fg);
-    font-weight: 700;
-    font-size: var(--step-body);
-    text-decoration: none;
-    transition: transform 0.25s var(--ease-spring);
-  }
-
-  .btn-glass:hover { transform: translateY(-3px); }
-  .hero .btn-glass.glass { background: linear-gradient(160deg, #ffffff40 0%, #ffffff12 50%, #ffffff26 100%); }
-
-
-  /* ---------- The liquid glass behind the name (scripts/liquidbg.ts) ---------- */
-  .liquid-bg {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    pointer-events: none;
-  }
-
-  /* ---------- The glass lens over the name ---------- */
-  .lens {
-    position: absolute;
-    z-index: 4;
-    left: 0;
-    top: 0;
-    width: calc(var(--lr) * 2);
-    height: calc(var(--lr) * 2);
-    margin: calc(var(--lr) * -1) 0 0 calc(var(--lr) * -1);
+  /* Stage */
+  .hero-stage { position: relative; min-height: 520px; overflow: visible; }
+  .globe {
+    position: absolute; left: 50%; bottom: 13%;
+    width: min(92%, 640px); aspect-ratio: 1;
+    transform: translateX(-50%);
     border-radius: 50%;
-    overflow: hidden;
-    pointer-events: none;
-    background: var(--scene-bg, #3e4fd0);
-    box-shadow:
-      inset 0 0 0 1.5px #ffffffd9,
-      inset 0 12px 22px #ffffff59,
-      inset 0 -16px 26px #0a12508c,
-      0 26px 40px -16px #0a125099;
-    opacity: 0;
-    scale: 0.3;
-    transition: opacity 0.25s, scale 0.5s cubic-bezier(0.34, 1.6, 0.5, 1);
-    will-change: transform;
+    background: var(--azure);
   }
-
-  .lens.is-on { opacity: 1; scale: 1; }
-
-  .lens.is-burst {
-    opacity: 0;
-    scale: 1.6;
-    transition: opacity 0.3s ease-out, scale 0.3s ease-out;
+  .globe::after {
+    content: ''; position: absolute; inset: 9%;
+    border-radius: 50%; border: 2px dashed rgb(255 255 255 / .35);
   }
-
-  .lens-in {
-    position: absolute;
-    left: 0;
-    top: 0;
-    transform-origin: 0 0;
-  }
-
-  .lens-in .name { pointer-events: none; }
-
-  .lens-shine {
-    position: absolute;
-    inset: 0;
+  @media (prefers-reduced-motion: no-preference) { .globe::after { animation: spin 60s linear infinite; } }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .floor {
+    --sq: 22px;
+    position: absolute; left: 50%; bottom: 7%;
+    width: min(78%, 520px); aspect-ratio: 1;
+    transform: translateX(-50%) perspective(700px) rotateX(72deg);
+    transform-origin: 50% 100%;
     border-radius: 50%;
-    background:
-      radial-gradient(58% 36% at 34% 18%, #ffffffa6, #fff0 70%),
-      radial-gradient(closest-side, #fff0 82%, #ffffff3d 92%, #fff0 100%);
+    -webkit-mask: radial-gradient(closest-side, #000 70%, transparent);
+    mask: radial-gradient(closest-side, #000 70%, transparent);
   }
-
-  :global(.lens-drop) {
-    position: absolute;
-    z-index: 5;
-    width: var(--sz, 14px);
-    height: var(--sz, 14px);
-    margin: calc(var(--sz, 14px) / -2) 0 0 calc(var(--sz, 14px) / -2);
-    border-radius: 50%;
-    pointer-events: none;
-    background: radial-gradient(circle at 35% 30%, #ffffffe6, #ffffff33 60%, #fff0);
-    box-shadow: inset 0 0 0 1px #ffffffb3, 0 6px 10px -4px #0a125080;
-    animation: lens-drop 0.75s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  .stage-slot { position: absolute; inset: -4% 0 6%; z-index: 2; }
+  .stage-poster {
+    position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; max-width: none;
+    transform: translateX(-50%); object-fit: contain;
+    transition: opacity .5s var(--ease);
   }
+  :global(.has-stage) > .stage-poster { opacity: 0; }
+  :global(.stage-canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: pointer; touch-action: pan-y; }
 
-  @keyframes lens-drop {
-    0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
-    70% { opacity: 1; }
-    100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; }
+  .stk { position: absolute; z-index: 1; width: clamp(54px, 7vw, 96px); }
+  .stk-1 { left: 6%; top: 16%; rotate: -12deg; }
+  .stk-2 { right: 3%; top: 34%; rotate: 10deg; }
+  .stk-3 { left: 2%; bottom: 30%; rotate: 8deg; width: clamp(70px, 9vw, 120px); }
+  .stk-4 { right: 6%; bottom: 20%; rotate: -8deg; }
+  .stk-5 { left: 26%; top: 6%; width: clamp(30px, 3.4vw, 46px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .stk { animation: float 6s ease-in-out infinite; }
+    .stk-2 { animation-delay: -1.5s; }
+    .stk-3 { animation-delay: -3s; }
+    .stk-4 { animation-delay: -4.5s; }
   }
+  @keyframes float { 50% { translate: 0 -12px; } }
 
-  /* ---------- Intro ---------- */
-  .intro {
-    position: fixed;
-    z-index: 300;
-    inset: 0;
-    display: none;
-    cursor: pointer;
+  .poke {
+    position: absolute; z-index: 3; left: 62%; top: 9%;
+    padding: 12px 14px; background: #fff; color: var(--ink);
+    border: 2px solid var(--ink); cursor: pointer; font-size: 12px;
+    transition: transform .2s var(--ease-pop);
   }
-
-  :global(html.intro) .intro { display: block; }
-
-  .intro-paper {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    background-color: var(--ground);
-    background-image: radial-gradient(circle at 1px 1px, #2a2a2e24 1px, transparent 1.4px);
-    background-size: var(--grid) var(--grid);
-    color: var(--ink);
-    will-change: transform;
+  .poke::after {
+    content: ''; position: absolute; left: 14px; bottom: -12px;
+    border: 6px solid transparent; border-top: 6px solid var(--ink); border-left: 6px solid var(--ink);
   }
+  .poke:hover { transform: rotate(-3deg) scale(1.05); }
 
-  /* The paper's lower edge is a wave, so lifting it reads as liquid rising underneath. */
-  .intro-edge {
-    position: absolute;
-    left: 0;
-    top: calc(100% - 1px);
-    width: 100%;
-    height: 14svh;
-    max-width: none;
-    fill: var(--ground);
+  /* Ticker */
+  .ticker {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+    overflow: hidden; background: var(--ink); color: var(--paper);
+    padding: 14px 0 10px;
   }
+  .tk-track { display: flex; width: max-content; animation: mq 60s linear infinite reverse; }
+  .tk-run { display: flex; }
+  .tk-item { display: inline-flex; align-items: center; gap: 22px; padding-right: 22px; font-size: clamp(22px, 2.6vw, 36px); white-space: nowrap; line-height: 1; }
+  .tk-star { color: var(--sun); font-family: var(--f-text); font-size: .6em; }
+  @keyframes mq { to { transform: translateX(-50%); } }
 
-  /* Small, at the bottom, like a title card's signature. */
-  .intro-mark {
-    position: absolute;
-    left: 50%;
-    bottom: 13svh;
-    translate: -50% 0;
-    display: flex;
-    align-items: center;
-    gap: 0.25em;
-    white-space: nowrap;
-    font-size: clamp(17px, 1.6vw, 22px);
-    font-weight: 900;
-    font-stretch: 130%;
-    letter-spacing: -0.02em;
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; }
+    .hero-copy { padding-bottom: 8px; gap: 20px; }
+    .hero-stage { min-height: min(118vw, 620px); margin-bottom: 64px; }
+    .poke { left: auto; right: 6%; top: 6%; }
   }
-
-  .intro-face {
-    display: block;
-    width: 1.6em;
-  }
-
-  .intro-edge { display: none; }
-
-  .intro-face :global(.pp) { width: 100%; height: auto; overflow: visible; }
-
-  .intro-word span {
-    display: inline-block;
-    animation: wob 1.2s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.1s);
-  }
-
-  .intro-word sup {
-    font-size: 0.36em;
-    vertical-align: 1.3em;
-  }
-
-  @keyframes wob {
-    50% { translate: 0 -0.1em; rotate: -5deg; }
-  }
-
-  .intro-load {
-    position: absolute;
-    left: 50%;
-    bottom: 12svh;
-    translate: -50% 0;
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    font-family: var(--hand);
-    font-size: 22px;
-    font-weight: 600;
-  }
-
-  .intro-load i {
-    position: relative;
-    width: 160px;
-    height: 5px;
-    border-radius: 3px;
-    background: #2a2a2e1f;
-    overflow: hidden;
-  }
-
-  .intro-load i::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--ink);
-    transform-origin: left;
-    scale: var(--p, 0) 1;
-  }
-
-  .intro-skip {
-    position: absolute;
-    right: var(--margin);
-    bottom: 18px;
-    padding: 8px 12px;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
-
-  /* ---------- Candid-style intro: dark letters on paper, then the cut to colour ---------- */
-  .nav { justify-content: flex-end; }
-
-  .hero.is-paper {
-    background-color: var(--ground);
-    background-image: radial-gradient(circle at 1px 1px, #2a2a2e24 1px, transparent 1.4px);
-    background-size: var(--grid) var(--grid);
-  }
-
-  .hero.is-paper .liquid-bg,
-  .hero.is-paper .nav { visibility: hidden; }
-
-  /* On paper the cream letters are inked: solid black silhouettes, like a printed wordmark. */
-  .hero.is-paper .ch,
-  .hero.is-paper .face-in :global(.pp) { filter: brightness(0); }
-
-  /* The cut: a white flash as the page turns to colour. */
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 8;
-    background: #fff;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .hero.is-cut::after { animation: cut-flash 0.45s ease-out; }
-
-  @keyframes cut-flash {
-    0% { opacity: 0.85; }
-    100% { opacity: 0; }
-  }
-
-
-
-  /* ---------- Scroll to go in ---------- */
-  .scroll-cue {
-    position: absolute;
-    z-index: 4;
-    left: 50%;
-    bottom: clamp(28px, 6svh, 64px);
-    translate: -50% 0;
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    color: var(--fg);
-    transition: opacity 0.4s;
-  }
-
-  .mouse {
-    position: relative;
-    width: 26px;
-    height: 40px;
-    border: 2px solid currentColor;
-    border-radius: 14px;
-    opacity: 0.85;
-  }
-
-  .mouse i {
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    width: 4px;
-    height: 8px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: currentColor;
-    animation: wheel 1.6s ease-in-out infinite;
-  }
-
-  @keyframes wheel {
-    0% { translate: 0 0; opacity: 1; }
-    70% { translate: 0 12px; opacity: 0; }
-    100% { translate: 0 0; opacity: 0; }
-  }
-
-  .cue-text {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    opacity: 0.8;
-  }
-
-  :global(html.intro) .scroll-cue,
-  :global(html.scrolled) .scroll-cue { opacity: 0; }
-
-  @media (max-width: 1100px) {
-    .hide-md { display: none; }
-  }
-
-  /* Narrow or tall screens: the name on top, the card hanging under it. */
-  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
-    .hero {
-      --u: min(15.5vw, 12svh, 120px);
-      --anchor: 50%;
-    }
-
-    .name-wrap { width: 100%; }
-
-    /* Phones and tall screens: the name stacked on three lines, big, in the middle. */
-    .hero { --u: min(27vw, 11svh, 150px); }
-    .stage { align-items: center; padding-top: 6svh; padding-bottom: 16svh; }
-    .name .line:first-child { flex-wrap: wrap; row-gap: calc(var(--u) * 0.16); }
-    .name .line:first-child .sp { flex-basis: 100%; height: 0; }
-
-    .lens { display: none; }
-  }
-
-  @media (max-width: 760px) {
-    .hide-sm { display: none; }
-    .nav { padding-top: 12px; }
-    .id-status { font-size: 16px; }
-    .nav-cta { padding: 0 14px; font-size: 14px; }
-    .pull-hint { font-size: 20px; }
-  }
-
-  @media (max-width: 520px) {
-    .id-text { display: none; }
-    .id { padding: 5px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .intro-word span { animation: none; }
-  }
-
-  /* ---------- What he makes: a rolling word ---------- */
-  .tagline {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 0.35em;
-    margin-top: calc(var(--u) * 0.18);
-    font-size: clamp(1.05rem, 0.7rem + 1.3vw, 1.75rem);
-    font-weight: 800;
-    font-stretch: 112%;
-    letter-spacing: -0.01em;
-    color: color-mix(in oklab, var(--fg) 82%, transparent);
-  }
-
-  .roll {
-    position: relative;
-    display: inline-block;
-    height: 1.25em;
-    overflow: hidden;
-    vertical-align: bottom;
-    transition: width 0.5s cubic-bezier(0.6, 0, 0.3, 1);
-  }
-
-  .roll-in { display: grid; transition: translate 0.6s cubic-bezier(0.7, -0.3, 0.3, 1.3); }
-  .roll-in.is-jump { transition: none; }
-
-  .roll-in > span {
-    height: 1.25em;
-    line-height: 1.25em;
-    white-space: nowrap;
-    color: #ffd23f;
-    text-align: center;
-  }
-
-  :global(html.intro) .tagline,
-  .hero.is-paper .tagline { opacity: 0; }
-
-  .tagline { transition: opacity 0.6s 0.3s; }
-
-  @media (max-width: 700px) {
-    .scroll-cue { bottom: clamp(36px, 7svh, 72px); }
-  }
-
-
 </style>
-
-<script>
-  import { initLiquid } from '../scripts/liquid';
-  import { initHero3d } from '../scripts/hero3d';
-  import { initLiquidBg } from '../scripts/liquidbg';
-  initLiquidBg(document.querySelector<HTMLCanvasElement>('.hero .liquid-bg'));
-  initLiquid();
-  initHero3d();
-  // The rolling word: one every 2.2 s, the reel sized to the word on show.
-  const roll = document.querySelector<HTMLElement>('.hero .roll');
-  const reel = roll?.querySelector<HTMLElement>('.roll-in');
-  if (roll && reel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const words = [...reel.children] as HTMLElement[];
-    let k = 0;
-    const fit = () => (roll.style.width = `${words[k].scrollWidth}px`);
-    const step = () => {
-      if (document.documentElement.dataset.slide && document.documentElement.dataset.slide !== 'inicio') return;
-      k++;
-      reel.style.translate = `0 ${-k * 1.25}em`;
-      fit();
-      // The last word repeats the first: once there, jump back to it without a seam.
-      if (k === words.length - 1) {
-        setTimeout(() => {
-          reel.classList.add('is-jump');
-          k = 0;
-          reel.style.translate = '0 0';
-          void reel.offsetWidth;
-          reel.classList.remove('is-jump');
-        }, 650);
-      }
-    };
-    document.fonts?.ready.then(fit);
-    fit();
-    setInterval(step, 2200);
-  }
-
-  // The scroll cue fades once the visitor starts scrolling.
-  const flag = () => document.documentElement.classList.toggle('scrolled', scrollY > 40);
-  addEventListener('scroll', flag, { passive: true });
-  flag();
-</script>

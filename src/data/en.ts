@@ -15,17 +15,19 @@ export const enSite = {
   ],
 };
 
-export const enProjects: Record<string, { name?: string; kind: string; summary: string; linkLabel: string; status?: string; stack?: string[] }> = {
+export const enProjects: Record<string, { name?: string; kind: string; summary: string; linkLabel: string; status?: string; stack?: string[]; role?: string[] }> = {
   'kart-wars': {
+    role: ['Programmer', 'Game design'],
     name: 'Kart Wars · Copa Colombia',
-    kind: 'Arcade Combat Racer + F1 Strategy',
+    kind: 'Arcade combat racing and strategy',
     summary:
-      'Mario Kart 8 arcade combat fused with Formula 1 telemetry, Pirelli tyre degradation (Soft/Medium/Hard), fighting-game Pit-Stop QTEs, and Constructors 2v2 team tactics across 10 Colombian circuits (2.8 km each, 4 acts, underwater dives, 85 m turbo jumps), 15 Colombian karts/motos, and 10 cel-shaded PEAK pilots built in Blender 5.2 and Unity 6.6. Solo, 2–4P split-screen, and 10-player Online/LAN.',
+      'Arcade combat racing with a strategy layer: three-compound tyre wear, QTE pit stops, telemetry and a team constructors mode. 10 Colombia-inspired 2.8 km circuits with 4 acts, underwater sections and 85 m jumps; 15 vehicles and 10 pilots modelled in Blender. Solo, 2–4P split-screen and online/LAN for up to 10 players.',
     stack: ['Unity 6.6 URP', 'C#', 'Blender 5.2', 'Netcode Relay', 'Procedural Audio'],
     linkLabel: 'Download & Play (Win / Mac)',
     status: 'v1.0.0 · Win & Mac',
   },
   'digital-human': {
+    role: ['3D modelling', 'Pixel art', 'Programming', 'AI integration'],
     kind: 'AI digital human in pixel art',
     summary:
       'My digital twin: a chatbot with a face. I modelled it in Blender with code from my own drawing, turned it into pixel art with my Pixel Sprite Forge addon and animate it live with Three.js. It reacts to every question, thinks, hesitates when it doesn’t know and answers about me in an 8-bit voice that moves its mouth syllable by syllable.',
@@ -33,12 +35,14 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     linkLabel: 'Talk to him',
   },
   'arcade-station': {
+    role: ['Game design', 'Programming', 'Procedural audio'],
     kind: 'Retro video games',
     summary:
       'A 1984 arcade cabinet in the browser with five classics: Snake, Combat, Space, Breaker and Maze. The chiptune music is synthesised in real time and a CRT filter completes the illusion.',
     linkLabel: 'Play now',
   },
   'ojos-del-planeta': {
+    role: ['QA Tester', 'Gameplay programmer', 'Meta Quest 3 integration'],
     name: 'Eyes of the Planet',
     kind: 'Serious game in virtual reality',
     summary:
@@ -46,6 +50,7 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     linkLabel: 'See it on Behance',
   },
   'misterios-trigonometricos': {
+    role: ['QA Tester', 'Gameplay programmer', 'Meta Quest 3 integration'],
     name: 'Trigonometric Mysteries',
     kind: 'Educational virtual reality game',
     summary:
@@ -54,6 +59,7 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     status: 'Degree thesis',
   },
   'personajes-3d': {
+    role: ['Modelling', 'Sculpting', 'Texturing'],
     name: '3D characters',
     kind: 'Modelling, sculpting and texturing',
     summary:
@@ -61,12 +67,14 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     linkLabel: 'See everything on Sketchfab',
   },
   rigging: {
+    role: ['Modelling', 'Rigging', 'Weight painting'],
     name: 'Character rigging',
     kind: 'Rigging reel',
     summary: 'A character I modelled and rigged myself: joints, weight painting and deformation tests in motion.',
     linkLabel: 'Watch on YouTube',
   },
   'stop-motion': {
+    role: ['Frame-by-frame animation', 'Post-production'],
     name: 'Stop-motion ad',
     kind: 'Frame-by-frame animation',
     summary: 'An advertising piece in stop motion: set building, frame-by-frame animation and post-production.',
@@ -74,6 +82,7 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     stack: ['Stop motion', 'Photography', 'Post-production'],
   },
   'threejs-lab': {
+    role: ['Graphics programming', '3D maths'],
     name: '3D Lab',
     kind: 'Procedural geometry in WebGL',
     summary:
@@ -82,6 +91,7 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     stack: ['Three.js', 'WebGL', 'Linear algebra'],
   },
   lingopulse: {
+    role: ['UI/UX design', 'Mobile development', '3D character'],
     kind: 'Mobile app to learn English',
     summary:
       'An English simulator with a Tamagotchi-like 3D companion that grows with you. Gamification, streaks and AI corrections. I am still building it.',
@@ -90,6 +100,7 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     stack: ['React Native', 'Expo', 'Three.js', 'AI'],
   },
   'melodia-ai': {
+    role: ['Programmer', 'Neural network training'],
     name: 'Melodía',
     kind: 'Artificial intelligence',
     summary:
@@ -97,12 +108,14 @@ export const enProjects: Record<string, { name?: string; kind: string; summary: 
     linkLabel: 'See the demo',
   },
   neurotext: {
+    role: ['Deep learning model', 'API', 'Web interface'],
     kind: 'Text prediction',
     summary:
       'Type the start of a sentence and a deep learning model completes it in real time. A Flask API with TensorFlow and a web interface to try it.',
     linkLabel: 'Try it',
   },
   gamevault: {
+    role: ['Backend', 'Database', 'Web panel'],
     kind: 'REST API and web panel',
     summary:
       'To catalogue a video game collection: each game’s status, reviews, scores and statistics. Full CRUD with a lightweight web panel.',

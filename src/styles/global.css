@@ -1,810 +1,165 @@
-/* Colours come from the character: sky (headphone stripe), peach (skin), red (shirt), ink (hair). */
+/* ──────────────────────────────────────────────────────────────────────────────
+   José Luis Pineda — design system
+   A gallery on warm concrete (hairlines, sharp corners, whisper-weight type),
+   interrupted by flat full-bleed colour scenes and a chunky display face, with
+   arcade details (pixel labels, marquee, checkerboard). The 3D character is the
+   one element allowed to break the grid.
+   ────────────────────────────────────────────────────────────────────────────── */
+@import '@fontsource/changa-one/latin-400.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource/silkscreen/latin-400.css';
+
 :root {
-  --sky: #7c90da;
-  --sky-light: #8c9ee0;
-  --peach: #f6c7b8;
-  --ground: #f3f2ee;
-  --paper: #ffffff;
-  --yellow: #ffe14d;
-  --line: #2a2a2e1a;
-  --grid: 28px;
-  --ink: #2a2a2e;
-  --muted: #55555c;
-  --red: #b02e2e;
-  --deep: #3d4a7a;
-  --on-dark: #ffffff;
+  --paper: #ecebe6;
+  --bone: #f5f4f0;
+  --line: #cfccc4;
+  --ink: #141414;
+  --muted: #55524c;
+  --sun: #ffe347;
+  --azure: #1556f0;
+  --tomato: #ef4a2f;
+  --mint: #2ec98a;
+  --lilac: #b7a6ff;
+  --orange: #faa21f;
 
-  --font: 'TikTok Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
-  --comic: 'Bangers', 'Impact', 'Arial Black', sans-serif;
-  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --f-display: 'Changa One', 'Arial Black', Impact, sans-serif;
+  --f-text: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-pixel: 'Silkscreen', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --margin: clamp(16px, 2.4vw, 36px);
-  --gap: clamp(16px, 2vw, 28px);
-  --section: clamp(96px, 12vw, 200px);
-  --radius: 999px;
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --gut: clamp(16px, 3.2vw, 44px);
+  --nav-h: 64px;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  color-scheme: light;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-/* ---------- Colour scenes ----------
-   Every chapter has its own colour, chosen from José's palette with colour theory: each background
-   is paired with its complement (or a close neighbour) as the accent. scripts/scenes.ts blends the
-   page from one to the next as you scroll; without scripts each chapter just paints its own. */
-[data-scene] { color: var(--fg); }
-/* After the cobalt hero the chapters walk the wheel in small steps, all at the same soft lightness
-   (analogous colours): periwinkle → lavender → orchid → blush → cream. Neighbours are close, so
-   no change feels abrupt; each keeps one stronger accent from his palette. */
-[data-scene='hero'] { --bg: #3d4ccf; --fg: #fbf0e0; --accent: #ffd23f; }
-[data-scene='about'] { --bg: #e8ebff; --fg: var(--ink); --accent: #3d4ccf; }
-[data-scene='projects'] { --bg: #ece6ff; --fg: var(--ink); --accent: #6b4fd8; }
-[data-scene='process'] { --bg: #f5e8fb; --fg: var(--ink); --accent: #a8459c; }
-[data-scene='inventory'] { --bg: #fde8ee; --fg: var(--ink); --accent: #d6455a; }
-[data-scene='contact'] { --bg: #fff0e3; --fg: var(--ink); --accent: #e8702a; }
-[data-scene='footer'] { --bg: #2a2a2e; --fg: #ffffff; --accent: #ffd23f; }
-
-/* Each chapter paints its own colour (the hero draws its own); the seams between them are drawn
-   by components/Edge.astro. A faint dot grid on the light chapters. */
-[data-scene]:not([data-scene='hero']) { position: relative; background-color: var(--bg); }
-[data-scene]:not([data-scene='hero']):not([data-scene='footer']):not([data-scene='process']) {
-  background-image: radial-gradient(circle at 1px 1px, #2a2a2e1f 1px, transparent 1.4px);
-  background-size: var(--grid) var(--grid);
-}
-
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 8px); }
 body {
   margin: 0;
-  background-color: #181f78;
-  /* An engineer's notebook: a faint dot grid under everything. */
-  background-image: radial-gradient(circle at 1px 1px, #2a2a2e24 1px, transparent 1.4px);
-  background-size: var(--grid) var(--grid);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--step-body);
-  line-height: 1.5;
+  font: 400 1rem/1.55 var(--f-text);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
+img, video, svg, canvas { display: block; max-width: 100%; }
+img, video { height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+::selection { background: var(--ink); color: var(--sun); }
 
-[hidden] {
-  display: none !important;
-}
-
-img,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
-}
-
-/* Organic section edges must always reach both sides of the screen. */
-.divider svg,
-svg.edge {
-  max-width: none;
-}
-
-h1,
-h2,
-h3,
-p,
-ul,
-ol,
-figure,
-blockquote {
-  margin: 0;
-}
-
-ul,
-ol {
-  padding: 0;
-  list-style: none;
-}
-
-a {
-  color: inherit;
-}
-
-button {
-  font: inherit;
-  color: inherit;
-}
-
-::selection {
-  background: var(--red);
-  color: var(--on-dark);
-}
-
-:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-.on-dark :focus-visible {
-  outline-color: var(--on-dark);
-}
-
-.skip {
-  position: absolute;
-  left: var(--margin);
-  top: -100px;
-  z-index: 100;
-  background: var(--ink);
-  color: var(--on-dark);
-  padding: 12px 18px;
-  border-radius: var(--radius);
-  text-decoration: none;
-}
-
-.skip:focus {
-  top: 12px;
-}
-
-.wrap {
-  padding-inline: var(--margin);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
-}
-
-/* The wide display voice: the name, project names, the email. */
-.display {
-  font-weight: 800;
-  font-stretch: 150%;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.9;
-  font-kerning: normal;
-}
-
-.section-head {
-  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
-  font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-/* ---------- Candid-style column ----------
-   After the hero the page reads as one narrow column: a small heading, quiet text, rounded cards
-   and hairlines between chapters. Interactive pieces (the console, the lab) get a wider column. */
-.col { width: min(100% - 2 * var(--margin), 620px); margin-inline: auto; }
-.col-wide { width: min(100% - 2 * var(--margin), 1120px); margin-inline: auto; }
-.c-sec { position: relative; padding-block: clamp(72px, 9vw, 128px); }
-
-.c-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  font-size: clamp(1.4rem, 1.2rem + 0.6vw, 1.75rem);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-}
-
-.c-text {
-  display: grid;
-  gap: 1em;
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
-  font-weight: 500;
-  line-height: 1.55;
-  color: color-mix(in oklab, var(--fg, var(--ink)) 74%, transparent);
-}
-
-.c-text strong { color: var(--fg, var(--ink)); }
-
-.c-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--fg, var(--ink)) 9%, transparent);
-  color: var(--fg, var(--ink));
-  font-weight: 700;
-  font-size: 15px;
-  text-decoration: none;
-  transition: background-color 0.2s, transform 0.3s var(--ease-spring);
-}
-
-.c-pill:hover { background: color-mix(in oklab, var(--fg, var(--ink)) 15%, transparent); transform: translateY(-2px); }
-
-/* A soft, glossy card: Candid's rounded tiles, in light. */
-.c-card {
-  border-radius: 34px;
-  background: linear-gradient(160deg, #ffffffc4, #ffffff8c);
-  box-shadow:
-    inset 0 1.5px 0 #ffffffe6,
-    inset 0 0 0 1px #ffffff99,
-    0 24px 44px -30px color-mix(in oklab, var(--accent, var(--ink)) 70%, #000);
-}
-
-.c-rule {
-  height: 1px;
-  margin-block: clamp(48px, 6vw, 72px);
-  border: 0;
-  background: color-mix(in oklab, var(--fg, var(--ink)) 16%, transparent);
-}
-
-/* Two columns of short items: a bold title and a quiet line (Candid's "Deliverables"). */
-.c-grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 28px;
-}
-
-.c-grid2 strong { display: block; margin-bottom: 4px; font-weight: 800; }
-.c-grid2 span { display: block; color: color-mix(in oklab, var(--fg, var(--ink)) 70%, transparent); font-weight: 500; line-height: 1.45; }
-
-@media (max-width: 520px) {
-  .c-grid2 { grid-template-columns: minmax(0, 1fr); }
-}
-
-.lead {
-  font-size: var(--step-lead);
-  line-height: 1.35;
-}
-
-.small {
-  font-size: var(--step-small);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  min-height: 52px;
-  padding: 0 28px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--red);
-  color: var(--on-dark);
-  font-weight: 700;
-  font-size: var(--step-body);
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.25s var(--ease-spring), background-color 0.2s;
-}
-
-.btn:hover {
-  transform: translateY(-3px);
-  background: #c23838;
-}
-
-.btn:active {
-  transform: translateY(1px) scale(0.98);
-}
-
-.btn .arrow {
-  transition: transform 0.25s var(--ease-spring);
-}
-
-.btn:hover .arrow {
-  transform: translateY(3px);
-}
-
-.link {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-  transition: color 0.2s, text-underline-offset 0.2s;
-}
-
-.link:hover {
-  text-underline-offset: 0.32em;
-}
-
-/* Entrances: only hidden once the script has marked the page as ready to animate. */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(24px);
-}
-
-.js .reveal.is-in {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.7s var(--ease-out), transform 0.8s var(--ease-out);
-  transition-delay: var(--d, 0ms);
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
-}
-
-@keyframes drift {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(var(--drift, 40px)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .js .reveal {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ---------- Sketchbook details shared by every section ---------- */
-
-/* Handwritten notes, like the margins of a notebook. */
-.hand {
-  font-family: var(--hand);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: 0;
-}
-
-/* A pill drawn with a pen: the border is a slightly wobbly ellipse. */
-.sketch-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 2px 16px 4px;
-  font-family: var(--hand);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  isolation: isolate;
-}
-
-.sketch-pill::before {
-  content: '';
-  position: absolute;
-  inset: 3px -2px 1px 0;
-  z-index: -1;
-  border: 2px solid currentColor;
-  border-radius: 52% 48% 46% 54% / 60% 52% 48% 40%;
-  rotate: -2deg;
-  transition: rotate 0.3s var(--ease-spring), background-color 0.2s, inset 0.3s var(--ease-spring);
-}
-
-.sketch-pill:hover::before,
-.sketch-pill:focus-visible::before {
-  rotate: 2deg;
-  inset: 0 -5px -2px -3px;
-  background: var(--yellow);
-}
-
-/* Yellow tape sticker with a note on it. */
-.tape {
-  display: inline-block;
-  padding: 6px 14px 8px;
-  background: var(--yellow);
-  color: var(--ink);
-  font-family: var(--hand);
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1;
-  box-shadow: 0 1px 0 #00000014, 0 6px 14px -8px #0000004d;
-  clip-path: polygon(0 4%, 3% 0, 97% 2%, 100% 0, 99% 96%, 100% 100%, 2% 98%, 0 100%);
-}
-
-/* A handwritten note with a drawn arrow pointing somewhere. */
-.note {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--hand);
-  font-weight: 600;
-  font-size: clamp(20px, 1.6vw, 24px);
-  line-height: 1.05;
-  color: var(--ink);
-}
-
-.note svg {
-  flex: none;
-  width: 62px;
-  height: auto;
-  overflow: visible;
-}
-
-.note path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* ---------- The VHS rewind used by "another lap" ---------- */
-.rewind {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  display: none;
-  pointer-events: none;
-  background: repeating-linear-gradient(#0000 0 3px, #00000014 3px 4px);
-}
-
-.is-rewinding .rewind {
-  display: block;
-}
-
-.is-rewinding body > *:not(.rewind) {
-  filter: saturate(1.6) contrast(1.1);
-}
-
-.rw-label {
-  position: absolute;
-  left: 32px;
-  top: 28px;
-  padding: 6px 12px;
-  background: #000000b3;
-  color: #fff;
-  font-weight: 900;
-  font-stretch: 125%;
-  font-size: clamp(22px, 3vw, 40px);
-  letter-spacing: 0.04em;
-  animation: rw-blink 0.5s steps(1) infinite;
-}
-
-.rw-band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 9vh;
-  background: linear-gradient(#fff0, #ffffff59 40%, #ff2d5533 60%, #fff0);
-  mix-blend-mode: difference;
-  animation: rw-band 0.7s linear infinite;
-}
-
-.rw-band.b2 {
-  height: 4vh;
-  animation-duration: 1.1s;
-  animation-delay: -0.4s;
-}
-
-@keyframes rw-blink {
-  50% { opacity: 0.3; }
-}
-
-@keyframes rw-band {
-  from { top: 110%; }
-  to { top: -15%; }
-}
+/* Focus: always visible for keyboards, thick and square like the rest of the system. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.on-dark :focus-visible, .ar :focus-visible { outline-color: #fff; }
 
 .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: fixed; left: 12px; top: 12px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 12px 16px;
+  font: 400 13px/1 var(--f-pixel); text-decoration: none;
+  transform: translateY(-160%); transition: transform .2s var(--ease);
+}
+.skip:focus { transform: none; }
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+.display {
+  font-family: var(--f-display);
+  font-weight: 400;
+  line-height: .86;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.whisper {
+  font-weight: 250;
+  letter-spacing: -.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.pixel {
+  font-family: var(--f-pixel);
+  font-size: 12px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: .02em;
 }
 
-/* ---------- Liquid glass ----------
-   A thick, clear pane: frosted where SVG backdrop filters aren't available, and bending what is
-   behind it near the rim where they are (scripts/liquid.ts adds .is-liquid). The highlights are a
-   bright top rim, a soft inner glow and a darker bottom edge, so it reads as a solid piece of glass. */
-.glass {
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(160deg, #ffffff73 0%, #ffffff26 45%, #ffffff40 100%);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
-  backdrop-filter: blur(14px) saturate(170%);
-  border: 1px solid #ffffffb3;
-  box-shadow:
-    inset 0 1.5px 0 #ffffffe6,
-    inset 0 -1px 0 #2a2a2e1f,
-    inset 0 0 24px #ffffff4d,
-    0 1px 1px #2a2a2e14,
-    0 24px 48px -24px #2a2a2e66;
+/* ── Buttons and chips ───────────────────────────────────────────────────── */
+.btn {
+  --bg: var(--ink); --fg: var(--paper);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px;
+  background: var(--bg); color: var(--fg);
+  border: 2px solid var(--ink); border-radius: 0;
+  font: 500 15px/1 var(--f-text); text-decoration: none; cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / .18);
+  transition: transform .18s var(--ease), background-color .18s, color .18s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn-line { --bg: transparent; --fg: var(--ink); box-shadow: none; }
+.btn-line:hover { --bg: var(--ink); --fg: var(--paper); }
+.btn-light { --bg: #fff; --fg: var(--ink); border-color: #fff; }
+.btn-ghost-light { --bg: transparent; --fg: #fff; border-color: #fff; box-shadow: none; }
+.btn-ghost-light:hover { --bg: #fff; --fg: var(--ink); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px;
+  border: 1px solid currentColor; border-radius: 999px;
+  font: 400 11px/1 var(--f-pixel); text-transform: uppercase;
 }
 
-.glass.is-liquid {
-  background: linear-gradient(160deg, #ffffff4d 0%, #ffffff0d 45%, #ffffff26 100%);
+.arrow-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 500; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  padding-bottom: 2px; transition: background-size .3s var(--ease);
+}
+.arrow-link:hover { background-size: 100% 2px; }
+.arrow-link::after { content: '→'; transition: transform .25s var(--ease); }
+.arrow-link:hover::after { transform: translateX(4px); }
+
+/* ── Section scaffolding ─────────────────────────────────────────────────── */
+.section { position: relative; padding: clamp(72px, 10vw, 140px) var(--gut); }
+.sec-head {
+  display: grid; gap: 18px 40px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: clamp(28px, 4vw, 56px);
+}
+.sec-kicker { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.sec-kicker b { font-weight: 400; color: var(--ink); }
+.sec-title { font-size: clamp(34px, 5.4vw, 84px); max-width: 18ch; }
+.sec-lead { color: var(--muted); max-width: 42ch; font-size: 17px; }
+@media (min-width: 960px) {
+  .sec-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .sec-head .sec-kicker { grid-column: 1 / -1; }
 }
 
-/* A curved sheen across the top, the way light catches the edge of a lens. */
-.glass::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 1px;
-  border-radius: inherit;
-  background: radial-gradient(120% 60% at 30% 0%, #ffffff8c, #fff0 60%);
-  pointer-events: none;
+/* Checkerboard (the arcade signature): a pure 2-colour pattern, never blurred. */
+.checker {
+  --sq: 18px; --a: var(--ink); --b: var(--paper);
+  background: conic-gradient(var(--a) 25%, var(--b) 0 50%, var(--a) 0 75%, var(--b) 0) 0 0 / calc(var(--sq) * 2) calc(var(--sq) * 2);
 }
 
-/* Smoked glass, for bars that sit over anything (the journey bar). */
-.glass.glass-dark {
-  background: linear-gradient(160deg, #2a2a2ed9 0%, #2a2a2e99 55%, #2a2a2eb3 100%);
-  border-color: #ffffff2e;
-  box-shadow:
-    inset 0 1px 0 #ffffff4d,
-    inset 0 -1px 0 #0000004d,
-    inset 0 0 18px #ffffff14,
-    0 18px 40px -18px #000000a6;
+/* Elements that rise in as they enter the screen (only with JS and motion allowed). */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+  .js [data-reveal].in { opacity: 1; transform: none; }
 }
 
-.glass.glass-dark::before {
-  background: radial-gradient(120% 70% at 30% 0%, #ffffff2e, #fff0 60%);
-}
+/* Global pause (marquee button): stops every decorative CSS loop. */
+html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; }
 
-@media (prefers-reduced-transparency: reduce) {
-  .glass.glass-dark { background: var(--ink); }
-  .glass {
-    background: #ffffffe6;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* Jelly buttons: pressed, they squash and spring back. */
-:is(.btn, .btn-glass, .nav-cta, .chip, .car-btn, .sketch-pill, .lang-switch, .reader-pad):active {
-  transition-duration: 0.08s;
-  transform: scale(1.06, 0.9);
-}
-
-:is(.btn, .btn-glass, .nav-cta, .chip, .car-btn, .sketch-pill, .lang-switch, .reader-pad) {
-  transition: transform 0.45s cubic-bezier(0.34, 1.8, 0.5, 1);
-}
-
-/* ---------- The lanyard (scripts/lanyard.ts): José's Creative ID hangs from it in the hero and in
-   "About me". Each place sets --strap, --badge-w and --badge-h. ---------- */
-.lanyard {
-  position: absolute;
-  z-index: 2;
-  left: var(--anchor, 50%);
-  top: 0;
-  width: 0;
-  height: 0;
-  transition: left 1s var(--ease-out);
-}
-
-.swing {
-  --len: var(--strap);
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-
-.strap {
-  position: absolute;
-  left: -15px;
-  top: -20px;
-  width: 30px;
-  height: calc(var(--strap-len, var(--strap)) + 24px);
-  transform-origin: 15px 20px;
-  rotate: var(--sa, 0deg);
-  background:
-    linear-gradient(90deg, #00000026 0 3px, #0000 3px calc(100% - 3px), #00000026 0),
-    repeating-linear-gradient(0deg, #ffffff12 0 2px, #0000 2px 5px),
-    var(--red);
-}
-
-/* The badge reel at the end of the strap; past it, a thin cord pulls out. */
-.reel {
-  position: absolute;
-  left: -2px;
-  top: calc(100% - 18px);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #2a2a2e 0 4px, #0000 4.5px),
-    radial-gradient(circle at 35% 30%, #fff 0, #e6e8ee 30%, #a9aeb9 75%, #8b919d);
-  box-shadow: 0 0 0 3px var(--red), 0 4px 6px #0000004d;
-}
-
-/* Drawn from the reel to the clip, wherever the card has been pulled. */
-.cord {
-  position: absolute;
-  left: -1px;
-  top: 0;
-  width: 2px;
-  height: 0;
-  border-radius: 2px;
-  background: #2a2a2e;
-  transform-origin: 1px 0;
-}
-
-.clip {
-  position: absolute;
-  left: -21px;
-  top: calc(var(--len) - 6px);
-  width: 42px;
-  max-width: none;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 3px 2px #0000002e);
-}
-
-.badge {
-  position: absolute;
-  left: calc(var(--badge-w) / -2);
-  top: calc(var(--len) + 50px);
-  width: var(--badge-w);
-  height: var(--badge-h);
-  transform-origin: 50% -30px;
-  perspective: 900px;
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.badge.is-grabbed {
-  cursor: grabbing;
-}
-
-
-
-.lanyard.is-waiting .swing { visibility: hidden; }
-
-
-/* ---------- The deck (scripts/fullpage.ts): one chapter per screen ---------- */
-html.fp,
-html.fp body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-
-html.fp [data-deck] > [data-slide] {
-  position: fixed;
-  inset: 0;
-  height: 100vh;
-  height: 100dvh;
-  visibility: hidden;
-  z-index: 1;
-  transform-origin: 50% 50%;
-}
-
-html.fp [data-deck] > [data-slide].is-current { visibility: visible; z-index: 2; }
-html.fp [data-deck] > [data-slide].is-far { display: none; }
-
-/* Each chapter fills its screen; if it is taller (a small phone), it scrolls inside. */
-html.fp [data-deck] > [data-slide] > * {
-  height: 100%;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-html.fp [data-deck] > [data-slide] > *::-webkit-scrollbar { display: none; }
-
-html.fp [data-deck] > [data-slide] > section:not(.hero) {
-  display: grid;
-  align-content: safe center;
-  padding-block: clamp(32px, 7svh, 110px) clamp(72px, 10svh, 120px);
-}
-
-@media (max-width: 700px) {
-  html.fp [data-deck] > [data-slide] > section:not(.hero) { padding-block: 36px 66px; }
-}
-
-/* While a transition runs, the next chapter can sit under the current one. */
-html.fp [data-deck] > [data-slide].is-next { z-index: 1; }
-html.fp [data-deck] > [data-slide].is-under { visibility: visible; z-index: 1; }
-
-/* ---------- Transitions (scripts/transitions.ts) ---------- */
-.tx-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 250;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-/* dive */
-.tx-circle { position: absolute; border-radius: 50%; }
-
-/* boot: a cartridge */
-.tx-cart {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(38vmin, 300px);
-  aspect-ratio: 0.86;
-  translate: -50% 0;
-  border-radius: 22px 22px 14px 14px;
-  background: linear-gradient(100deg, #ffffff30, #fff0 30%, #fff0 70%, #00000022), #6b4fd8;
-  clip-path: polygon(0 0, 82% 0, 100% 11%, 100% 100%, 0 100%);
-  box-shadow: inset 0 -12px 0 #00000030;
-}
-
-.tx-ridges {
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  top: 6%;
-  height: 8%;
-  background: repeating-linear-gradient(90deg, #00000026 0 4px, #0000 4px 9px);
-  border-radius: 4px;
-}
-
-.tx-label {
-  position: absolute;
-  left: 9%;
-  right: 9%;
-  top: 20%;
-  bottom: 12%;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 6%;
-  padding: 7%;
-  border-radius: 10px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px #0000000f;
-}
-
-/* The projects on the label: one picture at a time, flicking like a boot screen. */
-.tx-shot {
-  position: relative;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #2a2a2e;
-}
-
-.tx-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-
-.tx-cap { display: grid; gap: 2px; }
-
-.tx-cap b {
-  font-size: clamp(1.1rem, 0.8rem + 1.2vw, 1.7rem);
-  font-weight: 900;
-  font-stretch: 125%;
-  line-height: 1;
-  color: #2a2a2e;
-}
-
-.tx-cap small { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: #2a2a2e99; }
-
-/* boot: the copy of the first cartridge, and the ring as it clicks into place */
-.tx-cart2 {
-  position: absolute;
-  transform-origin: 50% 50%;
-  filter: drop-shadow(0 30px 30px #2a1a6a66);
-}
-
-.tx-cart2 > * { pointer-events: none; }
-
-.tx-ring {
-  position: absolute;
-  translate: -50% -50%;
-  border-radius: 50%;
-  border: 3px solid #ffffffcc;
-  box-shadow: 0 0 24px #ffffff80;
-}
-
-/* page: the shadow the turning page throws on the chapter under it */
-.tx-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #00000055, #0000 60%);
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

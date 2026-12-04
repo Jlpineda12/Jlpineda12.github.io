@@ -38,17 +38,20 @@ export type Project = {
   status?: string;
   embed?: string; // página que puede jugarse dentro de la pantalla de la consola
   isNew?: boolean;
+  role: string[]; // lo que hizo José en el proyecto
+  solo?: boolean; // proyecto propio, de principio a fin
 };
 
 // Proyectos reales (GitHub, Behance, Sketchfab y YouTube de José).
 export const projects: Project[] = [
   {
     slug: 'kart-wars',
+    role: ['Programador', 'Game design'],
     name: 'Kart Wars · Copa Colombia',
-    kind: 'Arcade Combat Racer + Estrategia F1',
+    kind: 'Carreras arcade de combate y estrategia',
     year: '2026',
     summary:
-      'El caos arcade de Mario Kart 8 fusionado con telemetría, desgaste de neumáticos Pirelli (Soft/Medium/Hard), Pit-Stop Combo QTE y modo Constructores de Fórmula 1. Incluye 10 circuitos de Colombia de 2.8 km con 4 actos, tramos subacuáticos y saltos de 85 m, 15 karts/motos culturales y 10 pilotos PEAK modelados en Blender 5.2. Jugable en solitario, pantalla dividida (2–4P) y Online/LAN hasta 10 jugadores.',
+      'Carreras arcade de combate con capa de estrategia: desgaste de neumáticos en tres compuestos, paradas en pits con QTE, telemetría y modo de constructores por equipos. 10 circuitos inspirados en Colombia de 2.8 km con 4 actos, tramos subacuáticos y saltos de 85 m; 15 vehículos y 10 pilotos modelados en Blender. Para un jugador, pantalla dividida (2–4P) y en línea/LAN hasta 10 jugadores.',
     stack: ['Unity 6.6 URP', 'C#', 'Blender 5.2', 'Netcode Relay', 'Audio Procedural'],
     url: 'https://jlpineda12.github.io/kart-wars/',
     linkLabel: 'Descargar & Jugar (Win / Mac)',
@@ -60,6 +63,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'digital-human',
+    role: ['Modelado 3D', 'Pixel art', 'Programación', 'Integración de IA'],
+    solo: true,
     name: 'Jose.exe',
     kind: 'Humano digital con IA en pixel art',
     year: '2026',
@@ -77,6 +82,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'arcade-station',
+    role: ['Game design', 'Programación', 'Audio procedural'],
+    solo: true,
     name: 'Arcade Station',
     kind: 'Videojuegos retro',
     year: '2026',
@@ -90,6 +97,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'ojos-del-planeta',
+    role: ['QA Tester', 'Programador de mecánicas', 'Integración con Meta Quest 3'],
     name: 'Ojos del Planeta',
     kind: 'Juego serio en realidad virtual',
     summary:
@@ -102,6 +110,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'misterios-trigonometricos',
+    role: ['QA Tester', 'Programador de mecánicas', 'Integración con Meta Quest 3'],
     name: 'Misterios Trigonométricos',
     kind: 'Juego educativo en realidad virtual',
     summary:
@@ -115,6 +124,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'personajes-3d',
+    role: ['Modelado', 'Escultura', 'Texturizado'],
+    solo: true,
     name: 'Personajes 3D',
     kind: 'Modelado, escultura y texturizado',
     summary:
@@ -135,6 +146,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'rigging',
+    role: ['Modelado', 'Rigging', 'Pintura de pesos'],
+    solo: true,
     name: 'Rigging de personaje',
     kind: 'Reel de rigging',
     summary:
@@ -148,6 +161,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'stop-motion',
+    role: ['Animación cuadro a cuadro', 'Postproducción'],
     name: 'Stop motion publicitario',
     kind: 'Animación cuadro a cuadro',
     summary:
@@ -160,6 +174,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'threejs-lab',
+    role: ['Programación gráfica', 'Matemáticas 3D'],
+    solo: true,
     name: 'Laboratorio 3D',
     kind: 'Geometría procedural en WebGL',
     year: '2026',
@@ -174,6 +190,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'lingopulse',
+    role: ['Diseño UI/UX', 'Desarrollo móvil', 'Personaje 3D'],
+    solo: true,
     name: 'LingoPulse',
     kind: 'App móvil para aprender inglés',
     year: '2026',
@@ -189,6 +207,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'melodia-ai',
+    role: ['Programador', 'Entrenamiento de redes neuronales'],
     name: 'Melodía',
     kind: 'Inteligencia artificial',
     year: '2026',
@@ -202,6 +221,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'neurotext',
+    role: ['Modelo de deep learning', 'API', 'Interfaz web'],
+    solo: true,
     name: 'NeuroText',
     kind: 'Predicción de texto',
     year: '2026',
@@ -215,6 +236,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'gamevault',
+    role: ['Backend', 'Base de datos', 'Panel web'],
+    solo: true,
     name: 'GameVault',
     kind: 'API REST y panel web',
     year: '2026',
