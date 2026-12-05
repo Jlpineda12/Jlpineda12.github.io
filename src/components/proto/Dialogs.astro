@@ -2,16 +2,19 @@
 // Project detail dialogs shared by the three proposals. Native <dialog>: focus trap, Esc and
 // an inert page come for free; media and embeds load only when opened. Each page skins them
 // through CSS variables (--d-bg, --d-ink, --d-muted, --d-line, --d-accent, --d-display, --d-radius).
-import { getData, t, WORLD_COLOR } from '../../i18n';
-const ui = t('es');
-const { projects, worlds } = getData('es');
+import { getData, t, WORLD_COLOR, type Lang } from '../../i18n';
+interface Props { lang?: Lang }
+const { lang = 'es' } = Astro.props;
+const ui = t(lang);
+const { projects, worlds } = getData(lang);
+const newTab = lang === 'es' ? '(abre en otra pestaña)' : '(opens in a new tab)';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const worldName = (id: string) => worlds.find((w) => w.id === id)?.name ?? id;
 ---
 {projects.map((p) => (
   <dialog class="pd" id={`p-${p.slug}`} aria-labelledby={`p-${p.slug}-t`} style={`--w:${WORLD_COLOR[p.world]}`}>
     <div class="pd-inner">
-      <button class="pd-close" type="button" data-close aria-label="Cerrar">
+      <button class="pd-close" type="button" data-close aria-label={ui.close}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.5" /></svg>
       </button>
       <div class="pd-media" data-media>
@@ -34,7 +37,7 @@ const worldName = (id: string) => worlds.find((w) => w.id === id)?.name ?? id;
         <p class="pd-kind">{p.kind}</p>
         <p class="pd-summary">{p.summary}</p>
         <div class="pd-block">
-          <p class="pd-sub">Mi rol · {p.solo ? 'Proyecto propio' : 'En equipo'}</p>
+          <p class="pd-sub">{ui.work.role} · {p.solo ? ui.work.solo : ui.work.team}</p>
           <ul class="pd-roles" role="list">{p.role.map((r) => <li>{r}</li>)}</ul>
         </div>
         <div class="pd-block">
@@ -56,7 +59,7 @@ const worldName = (id: string) => worlds.find((w) => w.id === id)?.name ?? id;
             </ul>
           </div>
         )}
-        <a class="pd-btn pd-cta" href={p.url} target="_blank" rel="noopener">{p.linkLabel}<span class="sr-only"> (abre en otra pestaña)</span>
+        <a class="pd-btn pd-cta" href={p.url} target="_blank" rel="noopener">{p.linkLabel}<span class="sr-only"> {newTab}</span>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" /></svg>
         </a>
       </div>

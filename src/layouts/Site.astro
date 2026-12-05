@@ -1,11 +1,11 @@
 ---
-import '../styles/global.css';
-import displayFont from '@fontsource/changa-one/files/changa-one-latin-400-normal.woff2?url';
-import { getData, homeUrl, t, type Lang } from '../i18n';
+// The public site's shell: SEO, languages and social cards. The page itself (Plano) brings its look.
+import '@fontsource-variable/geist';
+import '../styles/base.css';
+import { getData, homeUrl, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const { site } = getData(lang);
-const ui = t(lang);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const canonical = new URL(homeUrl(lang), Astro.site).href;
 const alt = (l: Lang) => new URL(homeUrl(l), Astro.site).href;
@@ -24,7 +24,7 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
     <link rel="alternate" hreflang="x-default" href={alt('es')} />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} />
     <link rel="apple-touch-icon" href={`${base}favicon.png`} />
-    <meta name="theme-color" content="#ecebe6" />
+    <meta name="theme-color" content="#e8e6df" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
     <meta property="og:title" content={site.title} />
@@ -32,7 +32,6 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
     <meta property="og:image" content={og} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
@@ -42,13 +41,12 @@ const og = new URL(`${base}og.jpg`, Astro.site).href;
       url: canonical,
       email: `mailto:${site.email}`,
       alumniOf: 'Universidad Militar Nueva Granada',
-      knowsAbout: ['Game development', '3D modelling', 'Augmented reality', 'Virtual reality', 'UI/UX design', 'Software engineering'],
+      knowsAbout: ['Game development', '3D modelling', 'Rigging', 'Augmented reality', 'Virtual reality', 'UI/UX design', 'Software engineering'],
       address: { '@type': 'PostalAddress', addressLocality: 'Bogotá', addressCountry: 'CO' },
       sameAs: site.socials.map((s) => s.url),
     })} />
   </head>
   <body>
-    <a class="skip" href="#contenido">{ui.skip}</a>
     <slot />
   </body>
 </html>

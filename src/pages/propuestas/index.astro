@@ -17,7 +17,7 @@ const props = [
     refs: [['FRANKY’S', refero('7c84da5d-b7a0-436f-bfaa-68d0a14f8e86')], ['Kippo', 'https://styles.refero.design/?q=Kippo']],
   },
   {
-    id: 'plano', letter: 'B', name: 'Plano', tag: 'Especificación técnica',
+    id: 'plano', letter: 'B', name: 'Plano', tag: 'Especificación técnica', chosen: true,
     bg: '#e8e6df', ink: '#0f1020', accent: '#1f3bd8', swatches: ['#e8e6df', '#f1efe9', '#1f3bd8', '#e2401c', '#0f1020'],
     type: ['Geist Light', 'Mono'], typeCss: "300 40px/1 'Geist Variable', sans-serif",
     concept: 'Un plano de ingeniería vivo. Te dibujas en puntos azules con cotas y anotaciones reales de tu modelo (74 huesos, 18 blendshapes, 5 672 triángulos) y cada hoja te redibuja como otra pieza.',
@@ -57,6 +57,7 @@ const props = [
             <span class="pp-tag">{p.tag}</span>
             <span class="pp-sw" aria-hidden="true">{p.swatches.map((c) => <i style={`background:${c}`}></i>)}</span>
             {p.fav && <span class="pp-fav">Tu referencia favorita</span>}
+            {p.chosen && <span class="pp-fav">Elegida · ya es la página principal</span>}
             <span class="pp-open">Abrir propuesta {p.letter} →</span>
           </a>
           <div class="pp-body">
@@ -74,7 +75,7 @@ const props = [
         </li>
       ))}
     </ol>
-    <p class="ix-note">Son prototipos funcionales con tus proyectos reales. Cuando elijas una (o una mezcla), la llevo a la página principal en español e inglés.</p>
+    <p class="ix-note">Son prototipos funcionales con tus proyectos reales. Elegiste la B: ya está en la <a href={base}>página principal</a>, en español e inglés.</p>
   </main>
 </Proto>
 
