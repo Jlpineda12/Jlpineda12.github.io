@@ -1,0 +1,111 @@
+---
+// The three proposals side by side: what each one is, how it tells José's story, how you
+// move through it, and which references it comes from.
+import Proto from '../../layouts/Proto.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const refero = (id: string) => `https://styles.refero.design/style/${id}`;
+const props = [
+  {
+    id: 'arcade', letter: 'A', name: 'Arcade', tag: 'Insert coin', fav: true,
+    bg: '#f3e5df', ink: '#000', accent: '#faa21f', swatches: ['#f3e5df', '#000000', '#faa21f', '#0f7a3a', '#0d1117'],
+    type: ['Silkscreen', 'Geist'], typeCss: "700 34px/1 'Silkscreen', monospace",
+    concept: 'Tu portafolio es un videojuego. Una máquina arcade te acompaña mientras bajas; en su pantalla CRT apareces en pixel art vivo, hecho de partículas que se desarman y se rearman en cada mundo.',
+    story: 'Player 1 → Mundo 1 Juegos → Mundo 2 3D → Mundo 3 VR → Bonus AR → Mundo 4 Software → Mundo 5 Diseño → Stage clear → High scores → Player select → Continue?',
+    nav: 'HUD fijo con puntaje que sube con el scroll, la zona actual y un botón SELECT que abre el menú de niveles. Joystick y botones A, B y START que sí funcionan.',
+    interact: ['Personaje 3D convertido en pixel art en tiempo real', 'Tu versión 2D narra cada mundo en una caja de diálogo tipo RPG', 'Proyectos como cartuchos y tabla de récords', 'Player select: eliges José 3D o José 2D', 'Cuenta regresiva CONTINUE? para contactar'],
+    shapes: 'Bordes de sección escalonados en píxel, ventanas retro, cartuchos con muescas, damero.',
+    refs: [['FRANKY’S', refero('7c84da5d-b7a0-436f-bfaa-68d0a14f8e86')], ['Kippo', 'https://styles.refero.design/?q=Kippo']],
+  },
+  {
+    id: 'plano', letter: 'B', name: 'Plano', tag: 'Especificación técnica',
+    bg: '#e8e6df', ink: '#0f1020', accent: '#1f3bd8', swatches: ['#e8e6df', '#f1efe9', '#1f3bd8', '#e2401c', '#0f1020'],
+    type: ['Geist Light', 'Mono'], typeCss: "300 40px/1 'Geist Variable', sans-serif",
+    concept: 'Un plano de ingeniería vivo. Te dibujas en puntos azules con cotas y anotaciones reales de tu modelo (74 huesos, 18 blendshapes, 5 672 triángulos) y cada hoja te redibuja como otra pieza.',
+    story: 'Hoja 00 Especificación → 01 Concepto → 02 Modelado → 03 Rig y animación → 04 Juegos → 05 VR → 06 AR → 07 Software → 08 Registro de entregas → 09 Aprobación.',
+    nav: 'Cuadro de rotulación fijo con las hojas numeradas, la hoja actual y tu cursor en milímetros. Panel de capas como en CAD: cotas, rejilla, personaje y pausa.',
+    interact: ['Personaje en puntos que se transforma por hoja', 'Cotas y callouts con datos reales del modelo', 'Capas que se encienden y apagan', 'Fichas técnicas para cada proyecto', 'Lista de materiales con tus herramientas'],
+    shapes: 'Marco de plano con referencias A–H, hojas azules con esquina doblada, sellos de hoja, esquinas de recorte.',
+    refs: [['Moving Parts', 'https://styles.refero.design/?q=Moving+Parts'], ['Petertarka', refero('40a590a3-1f0d-41ab-9c39-30adf86dd400')]],
+  },
+  {
+    id: 'neon', letter: 'C', name: 'Neón', tag: 'Entra en mis mundos',
+    bg: '#07070c', ink: '#f3f3f8', accent: '#ff3df2', swatches: ['#07070c', '#ff3df2', '#2ef2ff', '#b6ff3b', '#8b7bff'],
+    type: ['Changa One', 'Geist'], typeCss: "400 40px/1 'Changa One', sans-serif",
+    concept: 'Una arena gamer de medianoche. Brillas con tus propios colores, te disuelves en una nebulosa y te rearmas como cada mundo, dentro de un portal que cambia de color.',
+    story: 'Inicio → Quién soy (te desarmas en nebulosa) → Juegos → 3D → VR → AR → Software → Diseño → Galería → Contacto (te despides saludando).',
+    nav: 'Dock en órbita: un planeta por mundo, con el actual encendido (abajo en el celular). Menú de vidrio arriba y botón de pausa.',
+    interact: ['Partículas de luz con tus colores reales', 'Portal y palabra gigante que cambian por mundo', 'Galería horizontal con tarjetas que se inclinan en 3D', 'Video al pasar por cada proyecto', 'Marquesina gigante para contactar'],
+    shapes: 'Paneles de vidrio con esquinas cortadas, banda de galería en diagonal, anillo de portal.',
+    refs: [['Home (arena gamer)', 'https://styles.refero.design/?q=gaming+arena'], ['Active Theory', refero('3416bd14-96bb-4c23-bd01-b2ea178ba5ce')], ['OHZI', refero('03e03554-d7aa-40da-9764-79320ecfa1d0')]],
+  },
+];
+---
+<Proto title="Propuestas de diseño — José Luis Pineda" theme="#f4f3ef" current="index">
+  <main class="ix">
+    <header class="ix-head">
+      <p class="ix-kicker">Portafolio de José Luis Pineda · 3 propuestas</p>
+      <h1>Tres formas de contar quién eres.</h1>
+      <p class="ix-lede">Las tres comparten la misma idea central: <b>tu personaje 3D, sacado de tu propio modelo, se desarma en partículas al bajar y se rearma en cada habilidad</b> (control, cubo 3D, visor VR, celular AR, código, lápiz). Cambian el estilo, la forma de las secciones, la navegación y la historia. Todas funcionan en celular, respetan “reducir movimiento”, tienen botón de pausa y se usan con teclado.</p>
+    </header>
+
+    <ol class="ix-list" role="list">
+      {props.map((p) => (
+        <li class="pp" style={`--bg:${p.bg};--ink:${p.ink};--ac:${p.accent}`}>
+          <a class="pp-cover" href={`${base}propuestas/${p.id}/`}>
+            <span class="pp-letter">{p.letter}</span>
+            <span class="pp-name" style={`font:${p.typeCss}`}>{p.name}</span>
+            <span class="pp-tag">{p.tag}</span>
+            <span class="pp-sw" aria-hidden="true">{p.swatches.map((c) => <i style={`background:${c}`}></i>)}</span>
+            {p.fav && <span class="pp-fav">Tu referencia favorita</span>}
+            <span class="pp-open">Abrir propuesta {p.letter} →</span>
+          </a>
+          <div class="pp-body">
+            <h2>Propuesta {p.letter} · {p.name}</h2>
+            <p class="pp-concept">{p.concept}</p>
+            <dl>
+              <div><dt>Historia</dt><dd>{p.story}</dd></div>
+              <div><dt>Navegación</dt><dd>{p.nav}</dd></div>
+              <div><dt>Forma de las secciones</dt><dd>{p.shapes}</dd></div>
+              <div><dt>Interacciones</dt><dd><ul>{p.interact.map((x) => <li>{x}</li>)}</ul></dd></div>
+              <div><dt>Tipografía</dt><dd>{p.type.join(' + ')}</dd></div>
+              <div><dt>Referencias</dt><dd>{p.refs.map(([n, u], i) => <>{i > 0 && ' · '}<a href={u} target="_blank" rel="noopener">{n}<span class="sr-only"> (abre en otra pestaña)</span></a></>)}</dd></div>
+            </dl>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="ix-note">Son prototipos funcionales con tus proyectos reales. Cuando elijas una (o una mezcla), la llevo a la página principal en español e inglés.</p>
+  </main>
+</Proto>
+
+<style>
+  :global(body) { background: #f4f3ef; color: #141414; font: 400 17px/1.55 'Geist Variable', system-ui, sans-serif; }
+  :global(:focus-visible) { outline: 2px solid #1556f0; outline-offset: 3px; }
+  .ix { max-width: 1240px; margin: 0 auto; padding: clamp(48px, 8vw, 110px) clamp(16px, 4vw, 48px) 80px; }
+  .ix-kicker { margin: 0 0 16px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #5a5852; }
+  h1 { margin: 0; font: 300 clamp(44px, 7vw, 104px)/.95 'Geist Variable', sans-serif; letter-spacing: -.045em; max-width: 13ch; }
+  .ix-lede { max-width: 62ch; font-size: clamp(17px, 1.4vw, 20px); color: #45433e; margin: 28px 0 0; }
+  .ix-lede b { color: #141414; font-weight: 600; }
+  .ix-list { list-style: none; margin: 64px 0 0; padding: 0; display: grid; gap: 28px; }
+  .pp { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); border: 1px solid #d3d0c8; background: #fff; }
+  .pp-cover { position: relative; display: grid; align-content: space-between; gap: 18px; min-height: 380px; padding: 28px; background: var(--bg); color: var(--ink); text-decoration: none; overflow: hidden; }
+  .pp-letter { font: 300 120px/1 'Geist Variable', sans-serif; color: var(--ac); }
+  .pp-name { font-size: 54px !important; text-transform: uppercase; }
+  .pp-tag { font-size: 15px; opacity: .8; }
+  .pp-sw { display: flex; gap: 6px; }
+  .pp-sw i { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgb(128 128 128 / .5); }
+  .pp-fav { position: absolute; right: 18px; top: 18px; padding: 6px 10px; background: var(--ac); color: #000; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .pp-open { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; justify-self: start; background: var(--ac); color: #000; font-weight: 600; border-radius: 999px; transition: transform .2s; }
+  .pp-cover:hover .pp-open { transform: translateX(6px); }
+  .pp-body { padding: clamp(22px, 3vw, 40px); display: grid; gap: 16px; align-content: start; }
+  .pp-body h2 { margin: 0; font: 500 28px/1.1 'Geist Variable', sans-serif; letter-spacing: -.02em; }
+  .pp-concept { margin: 0; font-size: 18px; }
+  dl { margin: 0; border-top: 1px solid #e3e0d8; }
+  dl div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e3e0d8; }
+  dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #6a6760; padding-top: 3px; }
+  dd { margin: 0; font-size: 15px; color: #33312d; }
+  dd ul { margin: 0; padding-left: 18px; }
+  dd a { color: #1556f0; }
+  .ix-note { margin: 40px 0 0; color: #5a5852; }
+  @media (max-width: 900px) { .pp { grid-template-columns: 1fr; } .pp-cover { min-height: 300px; } dl div { grid-template-columns: 1fr; gap: 4px; } }
+</style>

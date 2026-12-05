@@ -1,0 +1,627 @@
+---
+// PROPUESTA A · ARCADE — "Insert coin". Retro arcade kiosk (ref: FRANKY'S, Kippo on Refero).
+// The page is a game: a cabinet stays on screen while you scroll through the worlds; inside
+// its CRT, José is live pixel art made of particles that break apart and rebuild as each
+// skill. His 2D self narrates from an RPG dialogue box. Projects are cartridges, the full
+// list is a high-score table, "about" is player select, and contact is CONTINUE?
+import Proto from '../../layouts/Proto.astro';
+import Dialogs from '../../components/proto/Dialogs.astro';
+import Puppet from '../../components/Puppet.astro';
+import PuppetSprite from '../../components/PuppetSprite.astro';
+import QRCode from 'qrcode';
+import { getData, getSkills, homeUrl } from '../../i18n';
+const { site, projects, worlds } = getData('es');
+const skills = getSkills('es');
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const bySlug = (s: string) => projects.find((p) => p.slug === s)!;
+const worldName = (id: string) => worlds.find((w) => w.id === id)?.name ?? id;
+const sk = (id: string) => skills.find((s) => s.id === id)!;
+const count = (w: string) => projects.filter((p) => p.world === w).length;
+const qr = await QRCode.toString(new URL(`${base}propuestas/arcade/#bonus`, Astro.site).href, { type: 'svg', margin: 0, color: { dark: '#000000', light: '#00000000' } });
+void homeUrl;
+
+type Ch = { id: string; shape: string; color: string; accent: string; world: string; title: string; pose: string; line: string; text: string; tools: string[]; projects: string[]; role?: string };
+const chapters: Ch[] = [
+  { id: 'start', shape: 'jose', color: '#faa21f', accent: '#000', world: 'START', title: 'Player 1', pose: 'happy',
+    line: '¡Hola! Soy José. Baja y mira cómo me desarmo en cada mundo.', text: '', tools: [], projects: [] },
+  { id: 'juegos', shape: 'pad', color: '#faa21f', accent: '#ffffff', world: 'WORLD 1', title: sk('juegos').title, pose: 'play',
+    line: 'Mundo 1: juegos. Programo la mecánica y diseño el ritmo.', text: sk('juegos').text, tools: sk('juegos').tools,
+    projects: ['kart-wars', 'arcade-station'], role: 'En Kart Wars: programador y game design.' },
+  { id: '3d', shape: 'cube', color: '#7cc4ff', accent: '#ffffff', world: 'WORLD 2', title: sk('3d').title, pose: 'sculpt',
+    line: 'Mundo 2: 3D. Este cuerpo de partículas sale de mi propio modelo.', text: sk('3d').text, tools: sk('3d').tools,
+    projects: ['personajes-3d', 'rigging', 'threejs-lab', 'stop-motion'] },
+  { id: 'vr', shape: 'visor', color: '#ff6a4d', accent: '#ffe347', world: 'WORLD 3', title: 'Realidad virtual', pose: 'vr',
+    line: 'Mundo 3: VR. Probé, programé e integré con Meta Quest 3.', text: 'Mundos que se recorren con el cuerpo, para Meta Quest. En los proyectos de VR fui QA tester, programador de mecánicas y responsable de la integración con Meta Quest 3.', tools: ['Unity XR', 'Meta Quest 3', 'C#', 'QA'],
+    projects: ['ojos-del-planeta', 'misterios-trigonometricos'], role: 'QA tester · mecánicas · integración Meta Quest 3' },
+  { id: 'bonus', shape: 'phone', color: '#2ec98a', accent: '#ffe347', world: 'BONUS', title: 'Realidad aumentada', pose: 'idea',
+    line: '¡Bonus! Ponme en tu mesa con tu celular.', text: 'Mi personaje también existe fuera de la pantalla: escanea el código o toca el botón y aparezco en tu espacio a escala real, en Android y iPhone.', tools: ['WebXR', 'Scene Viewer', 'AR Quick Look', 'USDZ'], projects: [] },
+  { id: 'software', shape: 'code', color: '#b7a6ff', accent: '#2ec98a', world: 'WORLD 4', title: sk('software').title, pose: 'code',
+    line: 'Mundo 4: software. Lo que no se ve pero sostiene todo.', text: sk('software').text, tools: sk('software').tools,
+    projects: ['digital-human', 'lingopulse', 'neurotext', 'gamevault'] },
+  { id: 'diseno', shape: 'pen', color: '#ffe347', accent: '#ff6a4d', world: 'WORLD 5', title: sk('diseno').title, pose: 'idea',
+    line: 'Mundo 5: diseño. Del boceto al prototipo jugable.', text: sk('diseno').text, tools: sk('diseno').tools, projects: ['lingopulse', 'melodia-ai'] },
+  { id: 'clear', shape: 'wave', color: '#faa21f', accent: '#000', world: 'CLEAR', title: '¡Mundos superados!', pose: 'celebrate',
+    line: '¡Lo lograste! ¿Hacemos equipo para el siguiente nivel?', text: '', tools: [], projects: [] },
+];
+const marquee = ['Insert coin', 'Abierto a trabajo', 'Bogotá, Colombia', 'Videojuegos', 'Modelado 3D', 'Realidad virtual', 'Realidad aumentada', 'Software e IA', 'Diseño UI/UX'];
+const tools = [
+  ['unity', 'Unity'], ['csharp', 'C#'], ['blender', 'Blender'], ['maya', 'Maya'], ['threejs', 'Three.js'], ['typescript', 'TypeScript'],
+  ['javascript', 'JavaScript'], ['react', 'React Native'], ['nodejs', 'Node.js'], ['python', 'Python'], ['tensorflow', 'TensorFlow'], ['figma', 'Figma'],
+  ['photoshop', 'Photoshop'], ['procreate', 'Procreate'], ['cplusplus', 'C++'], ['java', 'Java'], ['prisma', 'Prisma'], ['flask', 'Flask'],
+];
+const ranked = [...projects].sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('¡Hola José! Vi tu portafolio')}`;
+---
+<Proto title="Propuesta A · Arcade — José Luis Pineda" theme="#faa21f" current="arcade">
+  <a class="skip" href="#juego">Saltar al contenido</a>
+  <PuppetSprite />
+
+  <div class="marquee" role="region" aria-label="Novedades">
+    <div class="mq-track" aria-hidden="true">
+      {[0, 1].map(() => <span>{marquee.map((m) => <>★ {m} </>)}</span>)}
+    </div>
+    <p class="sr-only">{marquee.join(' · ')}</p>
+    <button class="mq-pause" type="button" data-pause="Pausar" data-play="Reanudar" aria-pressed="false">
+      <span aria-hidden="true">❚❚</span><span class="sr-only" data-label>Pausar</span><span class="sr-only"> animaciones</span>
+    </button>
+  </div>
+
+  <header class="hud">
+    <a class="hud-brand" href="#juego"><span class="px-blink" aria-hidden="true">▶</span> JLP<span class="sr-only"> — inicio</span></a>
+    <p class="hud-stat" aria-hidden="true"><span>1UP</span> <b data-score>000000</b></p>
+    <p class="hud-stat hud-world" aria-hidden="true"><span>ZONA</span> <b data-world>START</b></p>
+    <nav class="hud-nav" aria-label="Secciones">
+      <a href="#mundos">Mundos</a><a href="#scores">Proyectos</a><a href="#player">Sobre mí</a><a href="#continue">Contacto</a>
+    </nav>
+    <button class="hud-select" type="button" data-open-select aria-haspopup="dialog">SELECT</button>
+  </header>
+
+  <dialog class="select" id="select" aria-labelledby="select-t">
+    <h2 id="select-t">Selecciona nivel</h2>
+    <ol>
+      {chapters.slice(1, -1).map((c) => <li><a href={`#${c.id}`} data-close-select>{c.world} · {c.title}</a></li>)}
+      <li><a href="#scores" data-close-select>High scores · Proyectos</a></li>
+      <li><a href="#player" data-close-select>Player select · Sobre mí</a></li>
+      <li><a href="#continue" data-close-select>Continue? · Contacto</a></li>
+    </ol>
+    <button type="button" class="px-btn" data-close-select>Cerrar</button>
+  </dialog>
+
+  <main id="juego" tabindex="-1">
+    <!-- THE GAME: worlds on the left, the cabinet on the right -->
+    <div class="game" id="mundos">
+      <div class="cab" aria-hidden="false">
+        <div class="cab-top"><span>JLP</span><span class="cab-coin">ARCADE ★ 2026</span></div>
+        <div class="screen">
+          <div class="screen-floor" aria-hidden="true"></div>
+          <div class="pt-host" data-pt role="img" aria-label="José Luis en pixel art, hecho de partículas que se transforman en cada mundo: control de videojuego, cubo 3D, visor de realidad virtual, celular con realidad aumentada, código y lápiz.">
+            <img class="pt-poster" src={`${base}character/pose-hello.webp`} alt="" width="600" height="900" />
+          </div>
+          <p class="boot" data-boot aria-hidden="true">JLP BIOS v26<br />CARGANDO JOSE.GLB<span class="px-dots"></span></p>
+          <p class="screen-label" aria-hidden="true" data-screen-label>START</p>
+          <div class="rpg" aria-hidden="true">
+            <Puppet pose="happy" props live class="rpg-face" />
+            <p><b>JOSÉ</b><span data-line>{chapters[0].line}</span><i class="px-caret"></i></p>
+          </div>
+          <div class="scan" aria-hidden="true"></div>
+        </div>
+        <div class="panel">
+          <span class="stick" aria-hidden="true"><i></i></span>
+          <button type="button" class="pbtn pbtn-a" data-poke><b>A</b><span>Salúdame</span></button>
+          <button type="button" class="pbtn pbtn-b" data-goto="bonus"><b>B</b><span>AR</span></button>
+          <button type="button" class="pbtn pbtn-start" data-next><b>▶</b><span>Start</span></button>
+        </div>
+      </div>
+
+      <div class="worlds">
+        {chapters.map((c, i) => (
+          <section class:list={['ch', `ch-${c.id}`]} id={c.id} data-ch={i} data-shape={c.shape} data-color={c.color} data-accent={c.accent}
+            data-line={c.line} data-pose={c.pose} data-world={c.world} aria-labelledby={`${c.id}-t`} style={`--c:${c.color}`}>
+            {c.id === 'start' ? (
+              <div class="hero">
+                <p class="px-kicker">Player 1 · Ingeniero en multimedia</p>
+                <h1 class="hero-name" id="start-t">José Luis<br /><span>Pineda</span></h1>
+                <p class="hero-lede">Hago <b>videojuegos</b>, <b>mundos 3D</b> y experiencias de <b>realidad virtual y aumentada</b>. Cada mundo de esta página es una parte de lo que sé hacer.</p>
+                <div class="hero-ctas">
+                  <a class="px-btn px-btn-orange" href="#juegos">▶ Press start</a>
+                  <a class="px-btn px-btn-green" href={mail}>Contratar</a>
+                </div>
+                <dl class="pcard">
+                  <div><dt>Clase</dt><dd>Ingeniero multimedia · UMNG</dd></div>
+                  <div><dt>Base</dt><dd>Bogotá, Colombia</dd></div>
+                  <div><dt>Estado</dt><dd><i class="dot"></i> Abierto a trabajo</dd></div>
+                </dl>
+                <ul class="xp" role="list" aria-label="Proyectos por mundo">
+                  {[['juegos', 'Juegos'], ['3d', '3D'], ['vr', 'VR'], ['software', 'Software']].map(([w, n]) => (
+                    <li><span>{n}</span><span class="xp-bar" style={`--n:${count(w)}`}><i></i></span><b>{count(w)}</b></li>
+                  ))}
+                </ul>
+              </div>
+            ) : c.id === 'clear' ? (
+              <div class="win">
+                <p class="px-kicker">Stage clear</p>
+                <h2 class="win-title" id="clear-t">{c.title}</h2>
+                <p class="win-text">5 mundos, {projects.length} proyectos y un personaje que modelé, rigueé y animé yo mismo. ¿Seguimos?</p>
+                <div class="hero-ctas">
+                  <a class="px-btn px-btn-orange" href="#scores">Ver high scores</a>
+                  <a class="px-btn" href="#continue">Continuar ▶</a>
+                </div>
+              </div>
+            ) : (
+              <div class="win-card">
+                <div class="win-bar"><span>{c.world}</span><span class="win-bar-check" aria-hidden="true"></span><span aria-hidden="true">■ □ ✕</span></div>
+                <div class="win-body">
+                  <h2 class="ch-title" id={`${c.id}-t`}>{c.title}</h2>
+                  <p class="ch-text">{c.text}</p>
+                  {c.role && <p class="ch-role"><b>Mi rol</b> {c.role}</p>}
+                  <ul class="tags" role="list">{c.tools.map((t) => <li>{t}</li>)}</ul>
+                  {c.id === 'bonus' ? (
+                    <div class="ar">
+                      <div class="ar-qr" aria-hidden="true" set:html={qr}></div>
+                      <div class="ar-actions">
+                        <button class="px-btn px-btn-green" type="button" data-ar-go>Verme en tu espacio</button>
+                        <button class="px-btn" type="button" data-ar-view>Girarme en 3D</button>
+                        <p class="ar-status" role="status" data-ar-status></p>
+                      </div>
+                      <div class="ar-view" data-ar-host></div>
+                    </div>
+                  ) : (
+                    <ul class="carts" role="list">
+                      {c.projects.map((s) => {
+                        const p = bySlug(s);
+                        return (
+                          <li>
+                            <button class="cart" type="button" data-open-project={p.slug} aria-haspopup="dialog">
+                              <span class="cart-label"><img src={`${base}${p.poster}`} alt="" loading="lazy" width="400" height="300" /></span>
+                              <span class="cart-name">{p.name}</span>
+                              <span class="cart-role">{p.solo ? 'Proyecto propio' : p.role.join(' · ')}</span>
+                              <span class="sr-only"> — ver proyecto</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <!-- HIGH SCORES: every project -->
+    <section class="scores stepped" id="scores" aria-labelledby="scores-t">
+      <div class="checker-band" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="px-kicker">Tabla de récords</p>
+        <h2 class="big" id="scores-t">High scores</h2>
+        <ol class="board" role="list">
+          <li class="board-head" aria-hidden="true"><span>Rank</span><span>Proyecto</span><span>Mundo</span><span>Mi rol</span><span>Año</span></li>
+          {ranked.map((p, i) => (
+            <li>
+              <span class="b-rank">{String(i + 1).padStart(2, '0')}</span>
+              <button type="button" class="b-name" data-open-project={p.slug} aria-haspopup="dialog">
+                <img src={`${base}${p.poster}`} alt="" loading="lazy" width="80" height="60" />
+                <span>{p.name}{p.isNew && <em> NEW</em>}</span>
+              </button>
+              <span class="b-world" style={`--w:var(--w-${p.world})`}>{worldName(p.world)}</span>
+              <span class="b-role">{p.solo ? 'Proyecto propio' : p.role.join(' · ')}</span>
+              <span class="b-year">{p.year ?? '—'}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- PLAYER SELECT: about -->
+    <section class="player stepped" id="player" aria-labelledby="player-t">
+      <div class="wrap">
+        <p class="px-kicker">Player select</p>
+        <h2 class="big" id="player-t">Elige a tu José</h2>
+        <div class="ps" role="radiogroup" aria-label="Versión de José">
+          <button class="ps-card" type="button" role="radio" aria-checked="true" data-ps="3d">
+            <span class="ps-tag">P1 · 3D</span>
+            <img src={`${base}character/pose-hello.webp`} alt="" width="600" height="900" loading="lazy" />
+            <span class="ps-name">José 3D</span>
+            <span class="ps-sub">Modelado, rig y animación en Blender</span>
+          </button>
+          <button class="ps-card" type="button" role="radio" aria-checked="false" data-ps="2d">
+            <span class="ps-tag">P2 · 2D</span>
+            <Puppet pose="celebrate" live class="ps-puppet" />
+            <span class="ps-name">José 2D</span>
+            <span class="ps-sub">Ilustrado en Procreate, animado con código</span>
+          </button>
+          <div class="ps-info">
+            <p class="ps-bio">Soy ingeniero en multimedia de la Universidad Militar Nueva Granada. Me muevo entre el arte y el código: modelo y animo personajes, programo mecánicas de juego, construyo software con IA y he sido QA tester en proyectos de realidad virtual.</p>
+            <dl class="pcard">
+              {site.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+              <div><dt>Experiencia</dt><dd>QA tester en proyectos VR</dd></div>
+            </dl>
+          </div>
+        </div>
+        <h3 class="px-kicker inv-t">Inventario</h3>
+        <ul class="inv" role="list">
+          {tools.map(([logo, name]) => (
+            <li><img src={`${base}logos/${logo}.svg`} alt="" width="36" height="36" loading="lazy" /><span>{name}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTINUE? -->
+    <section class="continue stepped" id="continue" aria-labelledby="continue-t">
+      <div class="wrap cont">
+        <p class="cont-q" aria-hidden="true">Continue?</p>
+        <p class="cont-n" aria-hidden="true" data-count>9</p>
+        <h2 class="big" id="continue-t">¿Jugamos en el mismo equipo?</h2>
+        <p class="cont-text">Busco mi siguiente nivel: estudios de videojuegos, equipos de XR y productos digitales. Escríbeme y respondo rápido.</p>
+        <a class="cont-mail" href={mail}>{site.email}</a>
+        <div class="hero-ctas">
+          <a class="px-btn px-btn-orange" href={mail}>Insert coin · Escribirme</a>
+          <button class="px-btn" type="button" data-copy={site.email}>Copiar correo</button>
+          <span class="sr-only" role="status" data-copy-status></span>
+        </div>
+        <ul class="socials" role="list">
+          {site.socials.map((s) => <li><a class="px-btn" href={s.url} target="_blank" rel="me noopener">{s.label}<span class="sr-only"> (abre en otra pestaña)</span></a></li>)}
+          <li><a class="px-btn" href="https://sketchfab.com/PINEDITA" target="_blank" rel="me noopener">Sketchfab<span class="sr-only"> (abre en otra pestaña)</span></a></li>
+        </ul>
+      </div>
+      <footer class="foot">
+        <span>© 2026 José Luis Pineda</span><span>Hecho a mano: Astro, Three.js y su propio personaje</span>
+      </footer>
+    </section>
+  </main>
+
+  <Dialogs />
+</Proto>
+
+<style>
+  :root {
+    --cream: #f3e5df; --ink: #000; --carbon: #151515; --char: #333; --muted: #5c5c5c; --gray: #e5e7eb;
+    --orange: #faa21f; --green: #0f7a3a; --screen: #0d1117;
+    --w-juegos: #faa21f; --w-3d: #7cc4ff; --w-vr: #ff6a4d; --w-software: #b7a6ff;
+    --px: 'Silkscreen', ui-monospace, monospace; --tx: 'Geist Variable', system-ui, sans-serif;
+    --hud: 52px; --mq: 34px;
+    --d-bg: var(--cream); --d-ink: #000; --d-muted: #4a4a4a; --d-line: #000; --d-accent: var(--orange);
+    --d-display: 700 clamp(26px, 3vw, 38px)/1.05 var(--px); --d-label: 400 12px/1.3 var(--px); --d-radius: 12px; --d-border: 3px solid #000;
+    --d-backdrop: rgb(0 0 0 / .72); --d-focus: #000;
+  }
+  :global(body) { background: var(--cream); color: var(--ink); font: 400 17px/1.55 var(--tx); }
+  :global(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+  a { color: inherit; }
+
+  /* Marquee + HUD */
+  .marquee { position: relative; height: var(--mq); background: linear-gradient(180deg, #ffbe4d, var(--orange)); border-bottom: 3px solid var(--ink); overflow: hidden; display: flex; align-items: center; }
+  .mq-track { display: flex; white-space: nowrap; font: 400 13px/1 var(--px); text-transform: uppercase; animation: mq 30s linear infinite; }
+  .mq-track span { padding-right: 24px; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+  .mq-pause { position: absolute; right: 6px; top: 3px; height: 26px; min-width: 44px; background: var(--ink); color: var(--orange); border: 0; border-radius: 6px; cursor: pointer; font-size: 10px; }
+  .mq-pause[aria-pressed='true'] span:first-child::before { content: '▶'; }
+  .mq-pause[aria-pressed='true'] span:first-child { font-size: 0; }
+  .mq-pause[aria-pressed='true'] span:first-child::before { font-size: 10px; }
+
+  .hud {
+    position: sticky; top: 0; z-index: 50; height: var(--hud); display: flex; align-items: center; gap: clamp(10px, 2vw, 28px);
+    padding: 0 clamp(12px, 3vw, 32px); background: var(--cream); border-bottom: 3px solid var(--ink);
+    font: 400 13px/1 var(--px); text-transform: uppercase;
+  }
+  .hud-brand { font-weight: 700; font-size: 18px; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
+  .hud-stat { margin: 0; display: flex; gap: 8px; }
+  .hud-stat span { color: var(--muted); }
+  .hud-world b { min-width: 7ch; }
+  .hud-nav { margin-left: auto; display: flex; gap: 4px; }
+  .hud-nav a { text-decoration: none; padding: 0 10px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 6px; }
+  .hud-nav a:hover { background: var(--ink); color: var(--cream); }
+  .hud-select { min-height: 36px; padding: 0 12px; background: var(--ink); color: var(--cream); border: 0; border-radius: 6px; font: 700 12px/1 var(--px); cursor: pointer; box-shadow: inset 0 -3px 0 var(--char); }
+  .px-blink { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (max-width: 900px) { .hud-nav { display: none; } .hud-select { margin-left: auto; } }
+  @media (max-width: 480px) { .hud-stat:not(.hud-world) { display: none; } }
+
+  .select { border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); padding: 24px; width: min(440px, calc(100vw - 24px)); font-family: var(--px); }
+  .select::backdrop { background: rgb(0 0 0 / .7); }
+  .select h2 { margin: 0 0 14px; font-size: 20px; text-transform: uppercase; }
+  .select ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 2px; }
+  .select a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; text-decoration: none; text-transform: uppercase; font-size: 14px; border-radius: 6px; }
+  .select a::before { content: '▶'; opacity: 0; }
+  .select a:hover, .select a:focus-visible { background: var(--ink); color: var(--orange); outline: none; }
+  .select a:hover::before, .select a:focus-visible::before { opacity: 1; }
+
+  /* Buttons */
+  .px-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px;
+    background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 6px;
+    font: 700 14px/1 var(--px); text-transform: uppercase; text-decoration: none; cursor: pointer;
+    box-shadow: inset 0 1px 0 #fff8, 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+  }
+  .px-btn:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 #fff8, 0 6px 0 var(--ink); }
+  .px-btn:active { transform: translateY(4px); box-shadow: inset 0 1px 0 #fff8, 0 0 0 var(--ink); }
+  .px-btn-orange { background: var(--orange); }
+  .px-btn-green { background: var(--green); color: #fff; }
+  .px-kicker { margin: 0; font: 400 13px/1.3 var(--px); text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+
+  /* The game grid */
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 44vw); gap: clamp(20px, 3vw, 48px); padding: 0 clamp(14px, 3vw, 40px); }
+  .cab { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--hud) + 16px); height: calc(100svh - var(--hud) - 32px); display: grid; grid-template-rows: auto 1fr auto; margin: 16px 0; border: 3px solid var(--ink); border-radius: 18px 18px 12px 12px; background: var(--cream); box-shadow: 10px 10px 0 var(--ink); overflow: hidden; }
+  .cab-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--orange); border-bottom: 3px solid var(--ink); font: 700 clamp(16px, 1.6vw, 22px)/1 var(--px); }
+  .cab-coin { font-size: 11px; font-weight: 400; }
+  .screen { position: relative; margin: 14px; border: 3px solid var(--ink); border-radius: 22px / 26px; background: radial-gradient(120% 90% at 50% 40%, #1b2433, var(--screen) 70%); overflow: hidden; box-shadow: inset 0 0 0 6px #0006, inset 0 0 60px #000; }
+  .screen-floor { position: absolute; left: -20%; right: -20%; bottom: -8%; height: 34%; transform: perspective(300px) rotateX(58deg); transform-origin: bottom; background: conic-gradient(#1d2738 25%, #111824 0 50%, #1d2738 0 75%, #111824 0) 0 0 / 46px 46px; opacity: .9; }
+  .pt-host { position: absolute; inset: 0 0 18% 0; }
+  .pt-poster { position: absolute; left: 50%; bottom: 0; height: 92%; width: auto; transform: translateX(-50%); image-rendering: pixelated; }
+  .boot { position: absolute; left: 16px; top: 14px; margin: 0; font: 400 12px/1.6 var(--px); color: #7dff9b; text-shadow: 0 0 6px #2ec98a; transition: opacity .5s; }
+  .boot.done { opacity: 0; }
+  .px-dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+  @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+  .screen-label { position: absolute; right: 14px; top: 12px; margin: 0; padding: 6px 8px; background: var(--c, var(--orange)); color: #000; font: 700 12px/1 var(--px); border-radius: 4px; transition: background-color .3s; }
+  .rpg { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; background: #0b0f16ee; border: 3px solid #fff; border-radius: 8px; box-shadow: 0 0 0 3px #000; color: #fff; }
+  .rpg :global(.rpg-face) { width: 64px; height: 64px; background: var(--orange); border-radius: 4px; border: 2px solid #fff; }
+  .rpg p { margin: 0; font: 400 13px/1.5 var(--px); min-height: 3em; }
+  .rpg b { display: block; color: var(--orange); font-weight: 700; }
+  .px-caret { display: inline-block; width: 8px; height: 12px; margin-left: 4px; background: #fff; vertical-align: -1px; animation: blink 1s steps(2) infinite; }
+  .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 2px, #0003 2px 3px); mix-blend-mode: multiply; }
+  .panel { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 22px); padding: 10px 16px 14px; border-top: 3px solid var(--ink); background: conic-gradient(var(--ink) 25%, var(--cream) 0 50%, var(--ink) 0 75%, var(--cream) 0) 0 0 / 16px 16px; }
+  .stick { position: relative; width: 52px; height: 52px; border-radius: 50%; background: var(--carbon); border: 3px solid var(--ink); margin-right: auto; }
+  .stick i { position: absolute; left: 50%; bottom: 50%; width: 10px; height: 30px; margin-left: -5px; background: var(--char); transform-origin: bottom; transform: rotate(calc(var(--tilt, 0) * 22deg)); transition: transform .2s; }
+  .stick i::after { content: ''; position: absolute; left: -9px; top: -16px; width: 26px; height: 26px; border-radius: 50%; background: #e1342b; border: 3px solid var(--ink); }
+  .pbtn { display: grid; justify-items: center; gap: 4px; background: none; border: 0; cursor: pointer; font: 400 10px/1 var(--px); text-transform: uppercase; padding: 0; }
+  .pbtn b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--ink); background: var(--orange); font-size: 16px; box-shadow: inset 0 -5px 0 #0003, 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+  .pbtn-b b { background: var(--green); color: #fff; }
+  .pbtn-start b { background: var(--cream); font-size: 13px; }
+  .pbtn span { background: var(--cream); padding: 2px 4px; border-radius: 3px; }
+  .pbtn:active b { transform: translateY(4px); box-shadow: inset 0 -2px 0 #0003, 0 0 0 var(--ink); }
+
+  .worlds { grid-column: 1; grid-row: 1; }
+  .ch { min-height: 100svh; display: grid; align-content: center; padding: 48px 0; }
+  .ch-start { min-height: calc(100svh - var(--hud) - var(--mq)); }
+  .hero { display: grid; gap: 22px; }
+  .hero-name { margin: 0; font: 700 clamp(48px, 7.4vw, 120px)/.92 var(--px); text-transform: uppercase; letter-spacing: -.02em; }
+  .hero-name span { color: var(--cream); -webkit-text-stroke: 3px var(--ink); text-shadow: 6px 6px 0 var(--orange); paint-order: stroke fill; }
+  .hero-lede { margin: 0; max-width: 40ch; font-size: clamp(18px, 1.5vw, 22px); }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+  .pcard { margin: 0; display: grid; border: 3px solid var(--ink); border-radius: 12px; background: #fff7; max-width: 520px; }
+  .pcard div { display: grid; grid-template-columns: 130px 1fr; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--ink); align-items: center; }
+  .pcard div:last-child { border-bottom: 0; }
+  .pcard dt { font: 400 12px/1.2 var(--px); text-transform: uppercase; color: var(--muted); }
+  .pcard dd { margin: 0; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; background: #1a9e5c; box-shadow: 0 0 0 2px var(--ink); animation: blink 1.4s steps(2) infinite; }
+  .xp { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 520px; font: 400 12px/1 var(--px); text-transform: uppercase; }
+  .xp li { display: grid; grid-template-columns: 80px 1fr 24px; gap: 10px; align-items: center; }
+  .xp-bar { height: 16px; border: 3px solid var(--ink); background: var(--cream); padding: 2px; }
+  .xp-bar i { display: block; height: 100%; width: calc(var(--n) * 20%); background: repeating-linear-gradient(90deg, var(--orange) 0 10px, transparent 10px 12px); }
+
+  .win-card { border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
+  .win-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: var(--c); border-bottom: 3px solid var(--ink); font: 700 13px/1 var(--px); text-transform: uppercase; }
+  .win-bar-check { flex: 1; height: 12px; background: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0 / 12px 12px; opacity: .85; }
+  .win-body { display: grid; gap: 18px; padding: clamp(20px, 3vw, 36px); }
+  .ch-title { margin: 0; font: 700 clamp(30px, 3.6vw, 56px)/1 var(--px); text-transform: uppercase; }
+  .ch-text { margin: 0; max-width: 52ch; font-size: 18px; }
+  .ch-role { margin: 0; padding: 10px 14px; background: var(--ink); color: var(--cream); border-radius: 6px; justify-self: start; }
+  .ch-role b { color: var(--c); font: 700 12px/1 var(--px); text-transform: uppercase; margin-right: 8px; }
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li { padding: 6px 10px; border: 2px solid var(--ink); border-radius: 6px; font: 400 12px/1 var(--px); text-transform: uppercase; background: #fff8; }
+
+  /* Cartridges */
+  .carts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+  .cart {
+    position: relative; display: grid; gap: 8px; width: 100%; padding: 22px 12px 14px; text-align: left; cursor: pointer;
+    background: var(--carbon); color: var(--cream); border: 3px solid var(--ink);
+    clip-path: polygon(0 12px, 12px 12px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 12px, 100% 12px, 100% 100%, 0 100%);
+    transition: transform .15s;
+  }
+  .cart::before { content: ''; position: absolute; left: 24px; right: 24px; top: 4px; height: 6px; background: repeating-linear-gradient(90deg, #555 0 4px, transparent 4px 8px); }
+  .cart-label { display: block; border: 3px solid var(--c); border-radius: 4px; overflow: hidden; aspect-ratio: 4 / 3; background: #000; }
+  .cart-label img { width: 100%; height: 100%; object-fit: cover; }
+  .cart-name { font: 700 14px/1.2 var(--px); text-transform: uppercase; }
+  .cart-role { font-size: 13px; color: #cfc6c0; }
+  .cart:hover, .cart:focus-visible { transform: translateY(-6px) rotate(-1deg); }
+
+  .ar { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  .ar-qr { width: 132px; padding: 10px; background: #fff; border: 3px solid var(--ink); border-radius: 8px; }
+  .ar-actions { display: grid; gap: 10px; justify-items: start; }
+  .ar-status { margin: 0; font-size: 14px; }
+  .ar-view { grid-column: 1 / -1; height: 0; transition: height .3s; border-radius: 8px; overflow: hidden; }
+  .ar-view:global(.mv-ready) { height: 340px; border: 3px solid var(--ink); background: radial-gradient(#fff, var(--cream)); }
+  @media (pointer: coarse) { .ar-qr { display: none; } .ar { grid-template-columns: 1fr; } }
+
+  .win { display: grid; gap: 20px; }
+  .win-title { margin: 0; font: 700 clamp(40px, 6vw, 96px)/.95 var(--px); text-transform: uppercase; }
+  .win-text { margin: 0; max-width: 40ch; font-size: 20px; }
+
+  /* Full-width stages with pixel-stepped edges */
+  .stepped { position: relative; --step: 16px; clip-path: polygon(0 var(--step), 10% var(--step), 10% 0, 30% 0, 30% var(--step), 55% var(--step), 55% 0, 80% 0, 80% var(--step), 100% var(--step), 100% 100%, 0 100%); margin-top: calc(var(--step) * -1); padding-top: var(--step); }
+  .wrap { padding: clamp(64px, 9vw, 120px) clamp(14px, 4vw, 56px); max-width: 1320px; margin: 0 auto; }
+  .big { margin: 6px 0 36px; font: 700 clamp(40px, 7vw, 108px)/.92 var(--px); text-transform: uppercase; letter-spacing: -.02em; }
+  .scores { background: var(--carbon); color: var(--cream); }
+  .scores .px-kicker { color: var(--orange); }
+  .checker-band { height: 28px; background: conic-gradient(var(--cream) 25%, var(--ink) 0 50%, var(--cream) 0 75%, var(--ink) 0) 0 0 / 28px 28px; }
+  .board { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--cream); }
+  .board li { display: grid; grid-template-columns: 64px minmax(0, 2fr) 140px minmax(0, 1.4fr) 64px; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px dashed #fff4; }
+  .board-head { font: 400 12px/1 var(--px); text-transform: uppercase; color: #bbb; }
+  .b-rank { font: 700 22px/1 var(--px); color: var(--orange); }
+  .b-name { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; font: 700 15px/1.2 var(--px); text-transform: uppercase; color: var(--cream); }
+  .b-name img { width: 80px; height: 60px; object-fit: cover; border: 2px solid var(--cream); border-radius: 4px; flex: none; }
+  .b-name em { font-style: normal; color: #000; background: var(--orange); padding: 2px 5px; margin-left: 6px; font-size: 10px; vertical-align: 2px; }
+  .b-name:hover span, .b-name:focus-visible span { color: var(--orange); }
+  .b-world { justify-self: start; padding: 5px 8px; background: var(--w); color: #000; border-radius: 4px; font: 400 11px/1 var(--px); text-transform: uppercase; }
+  .b-role { font-size: 14px; color: #d6cdc7; }
+  .b-year { font: 400 13px/1 var(--px); }
+  .scores :focus-visible { outline-color: var(--orange); }
+  @media (max-width: 860px) {
+    .board-head { display: none; }
+    .board li { grid-template-columns: 44px 1fr; gap: 6px 12px; }
+    .b-world, .b-role, .b-year { grid-column: 2; }
+    .b-year { display: none; }
+  }
+
+  .player { background: var(--orange); }
+  .player .px-kicker { color: #000; }
+  .ps { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  .ps-card { position: relative; display: grid; align-content: end; justify-items: center; gap: 6px; padding: 14px 14px 18px; background: var(--cream); border: 3px solid var(--ink); border-radius: 12px; cursor: pointer; min-height: 360px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink); transition: transform .15s; }
+  .ps-card img, .ps-card :global(.ps-puppet) { height: 250px; width: auto; }
+  .ps-card[aria-checked='true'] { background: #fff; transform: translateY(-6px); box-shadow: 6px 12px 0 var(--ink); outline: 4px solid var(--ink); outline-offset: 4px; }
+  .ps-card[aria-checked='true']::after { content: '◀ P1'; position: absolute; right: 10px; top: 10px; font: 700 12px/1 var(--px); animation: blink 1s steps(2) infinite; }
+  .ps-card[data-ps='2d'][aria-checked='true']::after { content: '◀ P2'; }
+  .ps-tag { position: absolute; left: 10px; top: 10px; padding: 4px 6px; background: var(--ink); color: var(--cream); font: 700 11px/1 var(--px); border-radius: 4px; }
+  .ps-name { font: 700 18px/1 var(--px); text-transform: uppercase; }
+  .ps-sub { font-size: 13px; text-align: center; }
+  .ps-info { display: grid; gap: 16px; align-content: start; }
+  .ps-bio { margin: 0; font-size: 19px; max-width: 46ch; }
+  .ps-info .pcard { background: var(--cream); max-width: none; }
+  .inv-t { margin: 56px 0 14px; color: #000; }
+  .inv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); border: 3px solid var(--ink); background: var(--cream); }
+  .inv li { display: grid; justify-items: center; gap: 8px; padding: 14px 4px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font: 400 10px/1.2 var(--px); text-transform: uppercase; text-align: center; }
+  .inv li:nth-child(odd) { background: var(--ink); color: var(--cream); }
+  .inv img { width: 40px; height: 40px; padding: 6px; background: #fff; border-radius: 6px; }
+  @media (max-width: 1000px) { .inv { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ps { grid-template-columns: 1fr 1fr; } .ps-info { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .inv { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ps-card { min-height: 280px; } .ps-card img, .ps-card :global(.ps-puppet) { height: 180px; } }
+
+  .continue { background: #000; color: var(--cream); }
+  .cont { display: grid; gap: 22px; justify-items: start; }
+  .cont-q { margin: 0; font: 700 clamp(28px, 4vw, 52px)/1 var(--px); text-transform: uppercase; color: var(--orange); animation: blink 1.2s steps(2) infinite; }
+  .cont-n { position: absolute; right: clamp(14px, 6vw, 90px); top: 40px; margin: 0; font: 700 clamp(140px, 26vw, 380px)/1 var(--px); color: #1c1c1c; -webkit-text-stroke: 3px #333; pointer-events: none; }
+  .continue .big { position: relative; max-width: 14ch; margin: 0; }
+  .cont-text { position: relative; margin: 0; max-width: 46ch; font-size: 19px; color: #ddd; }
+  .cont-mail { position: relative; font: 700 clamp(18px, 3.2vw, 44px)/1.1 var(--px); color: var(--orange); overflow-wrap: anywhere; text-underline-offset: 8px; }
+  .continue .px-btn { background: #000; color: var(--cream); border-color: var(--cream); box-shadow: 0 4px 0 var(--cream); }
+  .continue .px-btn-orange { background: var(--orange); color: #000; border-color: var(--orange); }
+  .continue :focus-visible { outline-color: var(--orange); }
+  .socials { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; position: relative; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 22px clamp(14px, 4vw, 56px) 70px; border-top: 3px solid #333; font: 400 12px/1.4 var(--px); text-transform: uppercase; color: #aaa; }
+
+  /* Mobile: the cabinet becomes a screen pinned under the HUD; the worlds scroll beneath it. */
+  @media (max-width: 900px) {
+    .game { grid-template-columns: 1fr; padding: 0; }
+    .cab { grid-column: 1; grid-row: 1; top: var(--hud); height: 46svh; margin: 0; border-radius: 0; border-width: 0 0 3px; box-shadow: none; z-index: 5; grid-template-rows: 1fr auto; }
+    .cab-top { display: none; }
+    .screen { margin: 8px; }
+    .panel { padding: 6px 12px 8px; }
+    .stick { width: 38px; height: 38px; } .stick i { height: 20px; } .stick i::after { width: 20px; height: 20px; left: -6px; top: -12px; }
+    .pbtn b { width: 38px; height: 38px; font-size: 13px; }
+    .rpg { grid-template-columns: 34px 1fr; gap: 8px; left: 6px; right: 6px; bottom: 6px; padding: 4px 8px 4px 4px; border-width: 2px; } .rpg :global(.rpg-face) { width: 34px; height: 34px; } .rpg p { font-size: 10px; line-height: 1.35; min-height: 0; } .rpg b { display: inline; margin-right: 6px; }
+    .pt-host { inset: 0 0 22% 0; } .screen-floor { height: 26%; } .boot { font-size: 10px; }
+    .worlds { grid-row: 2; padding: 0 14px; }
+    .ch { min-height: 80svh; padding: 36px 0; }
+    .ch-start { min-height: 0; }
+    .ar { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import type { Chapter } from '../../scripts/particles';
+  import { lazyParticles } from '../../scripts/lazy-particles';
+  import { trackChapters, pauseButton } from '../../scripts/story';
+  import { launchAR, mountViewer } from '../../scripts/ar';
+
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  pauseButton(document.querySelector('[data-pause]'));
+
+  const chEls = [...document.querySelectorAll<HTMLElement>('.ch')];
+  const chapters: Chapter[] = chEls.map((el) => ({ shape: el.dataset.shape as Chapter['shape'], color: el.dataset.color!, accent: el.dataset.accent }));
+  const host = document.querySelector<HTMLElement>('[data-pt]')!;
+  const screen = host.closest<HTMLElement>('.screen')!;
+  const lineEl = document.querySelector<HTMLElement>('[data-line]')!;
+  const label = document.querySelector<HTMLElement>('[data-screen-label]')!;
+  const worldEl = document.querySelector<HTMLElement>('[data-world]')!;
+  const scoreEl = document.querySelector<HTMLElement>('[data-score]')!;
+  const stick = document.querySelector<HTMLElement>('.stick')!;
+  const boot = document.querySelector<HTMLElement>('[data-boot]')!;
+
+  // The 3D character loads after the page is usable; without WebGL the poster stays.
+  const pt = lazyParticles(host, chapters, { base, look: 'pixel' });
+  pt.ready.then(() => { boot.innerHTML = 'READY!'; setTimeout(() => boot.classList.add('done'), 700); }, () => boot.classList.add('done'));
+
+  // 2D narrator
+  let puppet: { play: (a: any) => void } | null = null;
+  const face = document.querySelector<SVGSVGElement>('.rpg svg[data-puppet]');
+  if (face) import('../../scripts/puppet').then(({ mountPuppet }) => { puppet = mountPuppet(face, 'happy'); });
+
+  // Typewriter line (instant with reduced motion)
+  let typing = 0;
+  const say = (text: string) => {
+    clearInterval(typing);
+    if (calm.matches || document.documentElement.classList.contains('paused')) { lineEl.textContent = text; return; }
+    let i = 0;
+    lineEl.textContent = '';
+    typing = window.setInterval(() => { lineEl.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 22);
+  };
+
+  let active = -1, lastY = scrollY;
+  trackChapters(chEls, (p, a) => {
+    pt?.set(p);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scoreEl.textContent = String(Math.round((scrollY / Math.max(1, max)) * 999999)).padStart(6, '0');
+    stick.style.setProperty('--tilt', String(Math.sign(scrollY - lastY)));
+    lastY = scrollY;
+    if (a === active) return;
+    active = a;
+    const el = chEls[a];
+    screen.style.setProperty('--c', el.dataset.color!);
+    label.textContent = el.dataset.world!;
+    worldEl.textContent = el.dataset.world!;
+    say(el.dataset.line!);
+    puppet?.play(el.dataset.pose);
+  });
+  let idle = 0;
+  addEventListener('scroll', () => { clearTimeout(idle); idle = window.setTimeout(() => stick.style.setProperty('--tilt', '0'), 160); }, { passive: true });
+
+  // Control panel
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+  document.querySelector('[data-poke]')?.addEventListener('click', () => { pt?.poke(); puppet?.play('happy'); say('¡Jaja! ¡Hola! Gracias por pasar.'); });
+  document.querySelector<HTMLElement>('[data-goto]')?.addEventListener('click', (e) => go((e.currentTarget as HTMLElement).dataset.goto!));
+  document.querySelector('[data-next]')?.addEventListener('click', () => go(chEls[Math.min(chEls.length - 1, active + 1)].id));
+
+  // Level select
+  const sel = document.getElementById('select') as HTMLDialogElement;
+  document.querySelector('[data-open-select]')?.addEventListener('click', () => sel.showModal());
+  sel.querySelectorAll('[data-close-select]').forEach((a) => a.addEventListener('click', () => sel.close()));
+
+  // AR bonus
+  const arHost = document.querySelector<HTMLElement>('[data-ar-host]')!;
+  const arStatus = document.querySelector<HTMLElement>('[data-ar-status]');
+  document.querySelector('[data-ar-go]')?.addEventListener('click', () => launchAR(arHost, base, arStatus));
+  document.querySelector('[data-ar-view]')?.addEventListener('click', async () => { (await mountViewer(arHost, base, arStatus)).focus(); });
+
+  // Player select
+  const cards = [...document.querySelectorAll<HTMLButtonElement>('[data-ps]')];
+  let psPuppet: { play: (a: any) => void } | null = null;
+  cards.forEach((c) => c.addEventListener('click', async () => {
+    cards.forEach((x) => x.setAttribute('aria-checked', String(x === c)));
+    if (c.dataset.ps === '2d') {
+      if (!psPuppet) {
+        const svg = c.querySelector<SVGSVGElement>('svg[data-puppet]');
+        const { mountPuppet } = await import('../../scripts/puppet');
+        if (svg) psPuppet = mountPuppet(svg, 'celebrate');
+      } else psPuppet.play('celebrate');
+    }
+  }));
+  cards.forEach((c, i) => c.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const n = cards[(i + 1) % cards.length];
+    n.focus(); n.click();
+  }));
+
+  // CONTINUE? countdown (only while visible, never with reduced motion)
+  const countEl = document.querySelector<HTMLElement>('[data-count]')!;
+  let n = 9, timer = 0;
+  new IntersectionObserver(([e]) => {
+    clearInterval(timer);
+    if (!e.isIntersecting || calm.matches) return;
+    timer = window.setInterval(() => {
+      if (document.documentElement.classList.contains('paused')) return;
+      n = n <= 0 ? 9 : n - 1; countEl.textContent = String(n);
+    }, 1000);
+  }).observe(countEl.parentElement!);
+
+  // Copy email
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+  copy?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(copy.dataset.copy!); } catch { /* the address is visible on the page anyway */ }
+    const t = copy.textContent; copy.textContent = '¡Copiado!'; if (copyStatus) copyStatus.textContent = 'Correo copiado';
+    setTimeout(() => { copy.textContent = t; }, 1600);
+  });
+</script>

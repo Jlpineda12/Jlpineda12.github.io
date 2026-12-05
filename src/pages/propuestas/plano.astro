@@ -1,0 +1,472 @@
+---
+// PROPUESTA B · PLANO — "Especificación técnica de un ingeniero multimedia".
+// Electric blueprint on matte paper (ref: Moving Parts, Petertarka on Refero). The whole page
+// is a drawing set: a frame with grid references, a title block that tracks the sheet you're
+// on and your cursor in millimetres, CAD-style layer toggles. José is drawn in blue points
+// with real dimension lines and callouts from his own model; each sheet of the pipeline
+// (concept → model → rig → games → VR → AR → software) redraws him as another part.
+import Proto from '../../layouts/Proto.astro';
+import Dialogs from '../../components/proto/Dialogs.astro';
+import Puppet from '../../components/Puppet.astro';
+import PuppetSprite from '../../components/PuppetSprite.astro';
+import QRCode from 'qrcode';
+import { getData, getSkills } from '../../i18n';
+const { site, projects, worlds } = getData('es');
+const skills = getSkills('es');
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const bySlug = (s: string) => projects.find((p) => p.slug === s)!;
+const worldName = (id: string) => worlds.find((w) => w.id === id)?.name ?? id;
+const sk = (id: string) => skills.find((s) => s.id === id)!;
+const qr = await QRCode.toString(new URL(`${base}propuestas/plano/#ar`, Astro.site).href, { type: 'svg', margin: 0, color: { dark: '#1f3bd8', light: '#00000000' } });
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('¡Hola José! Vi tu portafolio')}`;
+
+type Sheet = { id: string; n: string; shape: string; dark?: boolean; kicker: string; title: string; text: string; tools: string[]; projects: string[]; role?: string; note?: string };
+const sheets: Sheet[] = [
+  { id: 'spec', n: '00', shape: 'jose', kicker: 'Especificación general', title: '', text: '', tools: [], projects: [] },
+  { id: 'concepto', n: '01', shape: 'pen', kicker: 'Concepto y diseño', title: 'Primero, un boceto.', text: sk('diseno').text, tools: sk('diseno').tools, projects: ['lingopulse', 'melodia-ai'], note: 'Mi versión 2D: ilustrada en Procreate y animada con código, pieza por pieza.' },
+  { id: 'modelado', n: '02', shape: 'cube', dark: true, kicker: 'Modelado 3D', title: 'Después, volumen.', text: sk('3d').text, tools: ['Blender', 'Maya', 'Escultura', 'Texturizado'], projects: ['personajes-3d', 'threejs-lab'] },
+  { id: 'rig', n: '03', shape: 'run', kicker: 'Rig y animación', title: 'Luego, huesos y movimiento.', text: '74 huesos, 18 formas de expresión y lip-sync, 7 animaciones hechas a mano. Este cuerpo que corre es el mismo rig que ves en toda la página.', tools: ['Rigging', 'Shape keys', 'Lip-sync', 'Stop motion'], projects: ['rigging', 'stop-motion'] },
+  { id: 'juegos', n: '04', shape: 'pad', dark: true, kicker: 'Programación de juegos', title: 'Y que se juegue.', text: sk('juegos').text, tools: sk('juegos').tools, projects: ['kart-wars', 'arcade-station'], role: 'Kart Wars: programador y game design.' },
+  { id: 'vr', n: '05', shape: 'visor', kicker: 'Realidad virtual', title: 'Que se recorra con el cuerpo.', text: 'Mundos educativos para Meta Quest. En estos proyectos fui QA tester, programador de mecánicas y responsable de la integración con Meta Quest 3.', tools: ['Unity XR', 'Meta Quest 3', 'C#', 'QA'], projects: ['ojos-del-planeta', 'misterios-trigonometricos'], role: 'QA tester · mecánicas · integración Meta Quest 3' },
+  { id: 'ar', n: '06', shape: 'phone', dark: true, kicker: 'Realidad aumentada', title: 'Que salga de la pantalla.', text: 'El mismo personaje, exportado para AR: en Android abre Scene Viewer y en iPhone AR Quick Look. Escanea el código o toca el botón y aparezco en tu espacio a escala 1:1.', tools: ['WebXR', 'Scene Viewer', 'AR Quick Look', 'USDZ'], projects: [] },
+  { id: 'software', n: '07', shape: 'code', kicker: 'Software e IA', title: 'Y que funcione por dentro.', text: sk('software').text, tools: sk('software').tools, projects: ['digital-human', 'neurotext', 'gamevault'] },
+];
+const tools = ['Unity', 'C#', 'Blender', 'Maya', 'Three.js', 'TypeScript', 'React Native', 'Node.js', 'Python', 'TensorFlow', 'Figma', 'Photoshop', 'Procreate', 'C++', 'Java', 'Prisma'];
+---
+<Proto title="Propuesta B · Plano — José Luis Pineda" theme="#e8e6df" current="plano">
+  <a class="skip" href="#plano">Saltar al contenido</a>
+  <PuppetSprite />
+
+  <!-- Drawing frame with grid references -->
+  <div class="frame" aria-hidden="true">
+    <div class="frame-top">{'ABCDEFGH'.split('').map((l) => <span>{l}</span>)}</div>
+    <div class="frame-side">{[1, 2, 3, 4, 5, 6].map((n) => <span>{n}</span>)}</div>
+  </div>
+
+  <header class="tb">
+    <a class="tb-brand" href="#plano"><b>JLP</b><span>Plano general</span></a>
+    <nav class="tb-nav" aria-label="Hojas">
+      {sheets.slice(1).map((s) => <a href={`#${s.id}`} data-nav={s.id}><span>{s.n}</span>{s.kicker}</a>)}
+      <a href="#entregas" data-nav="entregas"><span>08</span>Entregas</a>
+      <a href="#firma" data-nav="firma"><span>09</span>Contacto</a>
+    </nav>
+    <div class="tb-meta">
+      <p aria-hidden="true">Hoja <b data-sheet>00</b>/09</p>
+      <button type="button" class="tb-layers" aria-expanded="false" aria-controls="layers">Capas</button>
+    </div>
+    <div class="layers" id="layers" hidden>
+      <p>Capas del plano</p>
+      <label><input type="checkbox" data-layer="dims" checked /> Cotas y anotaciones</label>
+      <label><input type="checkbox" data-layer="grid" checked /> Rejilla</label>
+      <label><input type="checkbox" data-layer="points" checked /> Personaje (puntos)</label>
+      <label><input type="checkbox" data-pause-box /> Pausar animaciones</label>
+    </div>
+  </header>
+
+  <!-- The figure: fixed behind the sheets -->
+  <div class="fig" data-fig>
+    <div class="pt-host" data-pt role="img" aria-label="José Luis dibujado con puntos azules, como un plano técnico. Al bajar se redibuja como lápiz, cubo en malla, cuerpo en movimiento, control, visor de realidad virtual, celular con realidad aumentada y código.">
+      <img class="pt-poster" src={`${base}character/pose-rest.webp`} alt="" width="600" height="900" />
+    </div>
+    <svg class="dims" viewBox="0 0 400 600" aria-hidden="true" data-dims>
+      <g class="dim-v"><path d="M70 40v520M60 40h20M60 560h20" /><text x="58" y="300" transform="rotate(-90 58 300)">1 790 mm</text></g>
+      <g class="callout c1"><circle cx="210" cy="92" r="5" /><path d="M210 92 L300 60 H392" /><text x="300" y="52">Lentes · 18 blendshapes</text></g>
+      <g class="callout c2"><circle cx="160" cy="250" r="5" /><path d="M160 250 L110 200 H8" /><text x="8" y="192">Rig · 74 huesos</text></g>
+      <g class="callout c3"><circle cx="230" cy="380" r="5" /><path d="M230 380 L310 420 H392" /><text x="310" y="412">Malla · 5 672 tris</text></g>
+      <g class="callout c4"><circle cx="190" cy="540" r="5" /><path d="M190 540 L120 580 H8" /><text x="8" y="572">7 animaciones</text></g>
+    </svg>
+    <p class="fig-label" aria-hidden="true"><span data-fig-n>00</span> · <span data-fig-name>Vista frontal</span></p>
+  </div>
+
+  <main id="plano" tabindex="-1">
+    {sheets.map((s, i) => (
+      <section class:list={['sheet', { dark: s.dark, spec: s.id === 'spec' }]} id={s.id} data-ch={i} data-shape={s.shape} data-dark={s.dark ? '1' : ''}
+        data-n={s.n} data-name={s.kicker} aria-labelledby={`${s.id}-t`}>
+        <div class="sheet-body">
+          {s.id === 'spec' ? (
+            <>
+              <p class="mono kicker">Plano N.º 00 · Ingeniero en multimedia · Bogotá</p>
+              <h1 class="hero-t" id="spec-t">José Luis <em>Pineda</em></h1>
+              <p class="lede">Diseño, modelo, animo y programo experiencias: <b>videojuegos</b>, <b>3D</b>, <b>realidad virtual y aumentada</b> y <b>software con IA</b>. Esta es mi especificación técnica; baja y mira cómo se construye, pieza por pieza.</p>
+              <div class="ctas">
+                <a class="btn" href="#concepto">Ver el proceso <span aria-hidden="true">↓</span></a>
+                <a class="btn btn-line" href={mail}>Escribirme</a>
+              </div>
+              <table class="spec-t">
+                <caption class="mono">Datos generales</caption>
+                <tbody>
+                  <tr><th scope="row">Formación</th><td>Ingeniería en Multimedia, UMNG</td></tr>
+                  <tr><th scope="row">Experiencia</th><td>QA tester en proyectos VR · {projects.length} proyectos</td></tr>
+                  <tr><th scope="row">Idiomas</th><td>Español nativo · inglés B2</td></tr>
+                  <tr><th scope="row">Estado</th><td><i class="ok"></i> Abierto a trabajo</td></tr>
+                </tbody>
+              </table>
+            </>
+          ) : (
+            <>
+              <p class="mono kicker"><span class="sheet-n">{s.n}</span> {s.kicker}</p>
+              <h2 class="sheet-t" id={`${s.id}-t`}>{s.title}</h2>
+              <p class="sheet-text">{s.text}</p>
+              {s.role && <p class="role"><span class="mono">Mi rol</span> {s.role}</p>}
+              <ul class="tools" role="list">{s.tools.map((t) => <li>{t}</li>)}</ul>
+              {s.note && (
+                <figure class="sketch">
+                  <Puppet pose="idea" props live class="sketch-pp" />
+                  <figcaption class="mono">{s.note}</figcaption>
+                </figure>
+              )}
+              {s.id === 'ar' && (
+                <div class="ar">
+                  <div class="ar-qr" aria-hidden="true" set:html={qr}></div>
+                  <div class="ar-actions">
+                    <button class="btn btn-white" type="button" data-ar-go>Verme en tu espacio</button>
+                    <button class="btn btn-ghost" type="button" data-ar-view>Girarme en 3D</button>
+                    <p class="ar-status" role="status" data-ar-status></p>
+                  </div>
+                  <div class="ar-view" data-ar-host></div>
+                </div>
+              )}
+              {s.projects.length > 0 && (
+                <ul class="refs" role="list" aria-label="Proyectos de esta hoja">
+                  {s.projects.map((slug, k) => {
+                    const p = bySlug(slug);
+                    return (
+                      <li>
+                        <button type="button" class="ref" data-open-project={p.slug} aria-haspopup="dialog">
+                          <span class="mono ref-n">{s.n}.{k + 1}</span>
+                          <span class="ref-img"><img src={`${base}${p.poster}`} alt="" loading="lazy" width="160" height="120" /></span>
+                          <span class="ref-name">{p.name}</span>
+                          <span class="ref-role">{p.solo ? 'Proyecto propio' : p.role.join(' · ')}</span>
+                          <span class="ref-arrow" aria-hidden="true">→</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+        <dl class="stamp" aria-hidden="true">
+          <div><dt>Hoja</dt><dd>{s.n}</dd></div><div><dt>Escala</dt><dd>1:1</dd></div><div><dt>Rev.</dt><dd>2026</dd></div>
+        </dl>
+      </section>
+    ))}
+
+    <!-- Delivery register: every project as a datasheet -->
+    <section class="register" id="entregas" aria-labelledby="entregas-t">
+      <p class="mono kicker"><span class="sheet-n">08</span> Registro de entregas</p>
+      <h2 class="sheet-t" id="entregas-t">{projects.length} proyectos entregados.</h2>
+      <ul class="sheets-grid" role="list">
+        {projects.map((p, i) => (
+          <li>
+            <button type="button" class="ds" data-open-project={p.slug} aria-haspopup="dialog">
+              <span class="ds-img"><img src={`${base}${p.poster}`} alt="" loading="lazy" width="800" height="600" /><i class="cr tl"></i><i class="cr tr"></i><i class="cr bl"></i><i class="cr br"></i></span>
+              <span class="ds-head"><span class="mono">P-{String(i + 1).padStart(2, '0')}</span><span class="mono">{worldName(p.world)}</span><span class="mono">{p.year ?? '—'}</span></span>
+              <span class="ds-name">{p.name}</span>
+              <span class="ds-row"><span class="mono">Rol</span><span>{p.solo ? 'Proyecto propio' : p.role.join(' · ')}</span></span>
+              <span class="ds-row"><span class="mono">Stack</span><span>{p.stack.slice(0, 3).join(' · ')}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <h3 class="mono kicker bom-t">Lista de materiales</h3>
+      <ol class="bom" role="list">{tools.map((t, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{t}</li>)}</ol>
+    </section>
+
+    <!-- Sign-off -->
+    <section class="sheet dark sign" id="firma" data-ch={sheets.length} data-shape="wave" data-dark="1" data-n="09" data-name="Aprobación" aria-labelledby="firma-t">
+      <div class="sheet-body">
+        <p class="mono kicker"><span class="sheet-n">09</span> Aprobación</p>
+        <h2 class="sheet-t" id="firma-t">¿Lo construimos juntos?</h2>
+        <p class="sheet-text">Busco equipos de videojuegos, XR y producto digital. Escríbeme: respondo rápido.</p>
+        <div class="signbox">
+          <p class="mono">Firma del cliente</p>
+          <a class="sign-mail" href={mail}>{site.email}</a>
+          <div class="ctas">
+            <a class="btn btn-white" href={mail}>Escribirme</a>
+            <button class="btn btn-ghost" type="button" data-copy={site.email}>Copiar correo</button>
+            <span class="sr-only" role="status" data-copy-status></span>
+          </div>
+        </div>
+        <ul class="tools socials" role="list">
+          {site.socials.map((s) => <li><a href={s.url} target="_blank" rel="me noopener">{s.label}<span class="sr-only"> (abre en otra pestaña)</span> ↗</a></li>)}
+          <li><a href="https://sketchfab.com/PINEDITA" target="_blank" rel="me noopener">Sketchfab<span class="sr-only"> (abre en otra pestaña)</span> ↗</a></li>
+        </ul>
+        <p class="mono foot">© 2026 José Luis Pineda · Dibujado con Astro y Three.js</p>
+      </div>
+    </section>
+  </main>
+  <p class="cursor mono" aria-hidden="true" data-cursor>X 0000 · Y 0000 mm</p>
+
+  <Dialogs />
+</Proto>
+
+<style>
+  :root {
+    --paper: #e8e6df; --paper2: #f1efe9; --grid: rgb(31 59 216 / .09); --blue: #1f3bd8; --blue2: #1730b5; --ink: #0f1020; --muted: #4c4f63; --red: #e2401c;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; --tx: 'Geist Variable', system-ui, sans-serif;
+    --tb: 60px; --gut: clamp(16px, 4vw, 64px);
+    --d-bg: var(--paper2); --d-ink: var(--ink); --d-muted: var(--muted); --d-line: var(--blue); --d-accent: #cfd6ff;
+    --d-display: 300 clamp(30px, 3.4vw, 46px)/1.02 var(--tx); --d-label: 500 11px/1.3 var(--mono); --d-radius: 0; --d-border: 1px solid var(--blue);
+    --d-backdrop: rgb(15 16 32 / .6); --d-focus: var(--blue); --d-chip-radius: 0;
+  }
+  :global(body) {
+    background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--tx);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(rgb(31 59 216 / .05) 1px, transparent 1px), linear-gradient(90deg, rgb(31 59 216 / .05) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-attachment: fixed;
+  }
+  :global(html.no-grid body) { background-image: none; }
+  :global(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  a { color: inherit; }
+
+  .frame { position: fixed; inset: 8px; z-index: 40; pointer-events: none; border: 1px solid var(--blue); outline: 1px solid rgb(31 59 216 / .35); outline-offset: 4px; }
+  .frame-top { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; font: 500 10px/1 var(--mono); color: var(--blue); transform: translateY(-4px); }
+  .frame-side { position: absolute; top: var(--tb); bottom: 0; right: 0; display: flex; flex-direction: column; justify-content: space-around; font: 500 10px/1 var(--mono); color: var(--blue); transform: translateX(-6px); }
+
+  .tb { position: fixed; left: 8px; right: 8px; top: 8px; z-index: 50; height: var(--tb); display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; background: var(--paper2); border: 1px solid var(--blue); }
+  .tb > * { display: flex; align-items: center; padding: 0 16px; }
+  .tb-brand { gap: 10px; text-decoration: none; border-right: 1px solid var(--blue); }
+  .tb-brand b { font: 600 18px/1 var(--tx); color: var(--blue); }
+  .tb-brand span { font: 500 11px/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  .tb-nav { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .tb-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; text-decoration: none; font: 500 11px/1 var(--mono); text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+  .tb-nav a span { color: var(--blue); }
+  .tb-nav a:hover, .tb-nav a[aria-current='true'] { color: var(--ink); background: rgb(31 59 216 / .08); }
+  .tb-nav a[aria-current='true'] { box-shadow: inset 0 -2px 0 var(--blue); }
+  .tb-meta { gap: 14px; border-left: 1px solid var(--blue); font: 500 11px/1 var(--mono); text-transform: uppercase; }
+  .tb-meta p { margin: 0; }
+  .tb-meta b { color: var(--blue); font-size: 15px; }
+  .tb-layers { min-height: 36px; padding: 0 12px; background: var(--blue); color: #fff; border: 0; font: 500 11px/1 var(--mono); text-transform: uppercase; cursor: pointer; }
+  .layers { position: absolute; right: -1px; top: calc(100% + 6px); display: grid !important; gap: 10px; padding: 16px; background: var(--paper2); border: 1px solid var(--blue); font-size: 15px; }
+  .layers[hidden] { display: none !important; }
+  .layers p { margin: 0; font: 500 11px/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  .layers label { display: flex; gap: 10px; align-items: center; min-height: 32px; cursor: pointer; }
+  .layers input { width: 18px; height: 18px; accent-color: var(--blue); }
+  @media (max-width: 1100px) { .tb-nav { display: none; } .tb { grid-template-columns: auto 1fr; } .tb-meta { justify-content: flex-end; border-left: 0; } }
+
+  /* Figure, fixed on the right half */
+  .fig { position: fixed; z-index: 1; top: calc(var(--tb) + 24px); bottom: 24px; right: 3vw; width: min(46vw, 640px); transition: opacity .5s; pointer-events: none; }
+  .fig.off { opacity: 0; }
+  :global(html.no-points) .fig .pt-host { opacity: 0; }
+  .pt-host { position: absolute; inset: 0; transition: opacity .4s; }
+  .pt-poster { position: absolute; left: 50%; top: 50%; height: 80%; width: auto; transform: translate(-50%, -50%); filter: grayscale(1) sepia(1) hue-rotate(190deg) saturate(4) opacity(.55); }
+  .dims { position: absolute; left: 50%; top: 50%; height: 84%; width: auto; transform: translate(-50%, -50%); overflow: visible; transition: opacity .4s; }
+  .dims :is(path, circle) { fill: none; stroke: var(--red); stroke-width: 1.2; }
+  .dims circle { fill: var(--red); }
+  .dims text { fill: var(--red); font: 500 13px var(--mono); text-transform: uppercase; }
+  .fig:not(.at-spec) .dims, :global(html.no-dims) .dims { opacity: 0; }
+  .fig-label { position: absolute; left: 0; bottom: 0; margin: 0; font: 500 11px/1 var(--mono); text-transform: uppercase; color: var(--blue); padding: 6px 8px; border: 1px solid currentColor; background: var(--paper2); transition: color .3s, background-color .3s; }
+  .fig.on-dark .fig-label { color: #fff; background: var(--blue2); }
+
+  main { position: relative; z-index: 2; }
+  .sheet { position: relative; min-height: 100svh; display: grid; align-content: center; padding: calc(var(--tb) + 48px) var(--gut) 72px; }
+  .sheet-body { position: relative; width: min(100%, 560px); display: grid; gap: 20px; }
+  .spec .sheet-body { width: min(100%, 640px); }
+  /* Blue sheets: folded corner + inverted ink */
+  .dark { background: var(--blue); color: #fff; clip-path: polygon(0 0, calc(100% - 64px) 0, 100% 64px, 100% 100%, 0 100%); }
+  .dark::before { content: ''; position: absolute; right: 0; top: 0; width: 64px; height: 64px; background: linear-gradient(225deg, transparent 50%, #9fb0ff 50%); }
+  .dark { background-image: linear-gradient(rgb(255 255 255 / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .08) 1px, transparent 1px); background-size: 24px 24px; }
+  .dark :focus-visible { outline-color: #fff; }
+
+  .kicker { margin: 0; color: var(--blue); display: flex; align-items: center; gap: 10px; }
+  .dark .kicker { color: #cdd5ff; }
+  .sheet-n { display: inline-grid; place-items: center; min-width: 34px; height: 24px; border: 1px solid currentColor; }
+  .hero-t { margin: 0; font: 300 clamp(56px, 8.6vw, 148px)/.9 var(--tx); letter-spacing: -.045em; }
+  .hero-t em { font-style: normal; color: var(--blue); display: block; }
+  .lede { margin: 0; font-size: clamp(18px, 1.5vw, 21px); max-width: 44ch; color: var(--muted); }
+  .lede b { color: var(--ink); font-weight: 600; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; background: var(--blue); color: #fff; border: 1px solid var(--blue); font: 500 15px/1 var(--tx); text-decoration: none; cursor: pointer; transition: background-color .2s, color .2s; }
+  .btn:hover { background: var(--ink); border-color: var(--ink); }
+  .btn-line { background: transparent; color: var(--blue); }
+  .btn-line:hover { color: #fff; }
+  .btn-white { background: #fff; color: var(--blue); border-color: #fff; }
+  .btn-white:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn-ghost { background: transparent; color: #fff; border-color: #fff; }
+  .spec-t { border-collapse: collapse; width: 100%; max-width: 560px; font-size: 15px; }
+  .spec-t caption { text-align: left; color: var(--muted); padding-bottom: 8px; }
+  .spec-t th, .spec-t td { border: 1px solid var(--blue); padding: 10px 12px; text-align: left; vertical-align: top; }
+  .spec-t th { width: 34%; font: 500 11px/1.4 var(--mono); text-transform: uppercase; color: var(--blue); background: rgb(31 59 216 / .05); }
+  .ok { display: inline-block; width: 9px; height: 9px; background: #19a05a; border-radius: 50%; margin-right: 6px; }
+
+  .sheet-t { margin: 0; font: 300 clamp(40px, 5vw, 80px)/.98 var(--tx); letter-spacing: -.035em; }
+  .sheet-text { margin: 0; font-size: 18px; max-width: 46ch; }
+  .sheet:not(.dark) .sheet-text { color: var(--muted); }
+  .role { margin: 0; padding: 12px 14px; border-left: 3px solid var(--red); background: rgb(226 64 28 / .07); }
+  .dark .role { border-color: #fff; background: rgb(255 255 255 / .1); }
+  .role .mono { display: block; color: var(--red); margin-bottom: 4px; }
+  .dark .role .mono { color: #fff; }
+  .tools { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tools li, .tools a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid currentColor; font: 500 12px/1 var(--mono); text-transform: uppercase; text-decoration: none; }
+  .sheet:not(.dark) .tools li { color: var(--blue); }
+  .sketch { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; padding: 12px; border: 1px dashed var(--blue); background: rgb(255 255 255 / .5); }
+  .sketch :global(.sketch-pp) { width: 120px; height: auto; }
+  .sketch figcaption { color: var(--muted); text-transform: none; font-size: 13px; letter-spacing: 0; }
+
+  .refs { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid currentColor; }
+  .ref { display: grid; grid-template-columns: 52px 76px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; width: 100%; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid currentColor; text-align: left; cursor: pointer; color: inherit; }
+  .ref-n { grid-row: 1 / 3; color: var(--blue); }
+  .dark .ref-n { color: #cdd5ff; }
+  .ref-img { grid-row: 1 / 3; width: 76px; height: 56px; overflow: hidden; border: 1px solid currentColor; }
+  .ref-img img { width: 100%; height: 100%; object-fit: cover; }
+  .ref-name { font-weight: 600; font-size: 17px; }
+  .ref-role { grid-column: 3; font-size: 13px; opacity: .8; }
+  .ref-arrow { grid-row: 1 / 3; grid-column: 4; font-size: 20px; transition: transform .2s; }
+  .ref:hover .ref-arrow, .ref:focus-visible .ref-arrow { transform: translateX(6px); }
+  .ref:hover .ref-name { text-decoration: underline; text-underline-offset: 4px; }
+
+  .ar { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  .ar-qr { width: 128px; padding: 10px; background: #fff; }
+  .ar-actions { display: grid; gap: 10px; justify-items: start; }
+  .ar-status { margin: 0; font-size: 14px; }
+  .ar-view { grid-column: 1 / -1; height: 0; transition: height .3s; overflow: hidden; }
+  .ar-view:global(.mv-ready) { height: 340px; background: radial-gradient(#fff, #dfe4ff); border: 1px solid #fff; }
+  @media (pointer: coarse) { .ar-qr { display: none; } .ar { grid-template-columns: 1fr; } }
+
+  .stamp { position: absolute; right: var(--gut); bottom: 28px; margin: 0; display: grid; grid-template-columns: repeat(3, auto); border: 1px solid currentColor; font: 500 10px/1 var(--mono); text-transform: uppercase; }
+  .stamp div { padding: 6px 10px; border-left: 1px solid currentColor; display: grid; gap: 4px; }
+  .stamp div:first-child { border-left: 0; }
+  .stamp dt { opacity: .7; }
+  .stamp dd { margin: 0; font-size: 13px; }
+  .sheet:not(.dark) .stamp { color: var(--blue); background: var(--paper2); }
+
+  .register { position: relative; z-index: 2; padding: calc(var(--tb) + 56px) var(--gut) 96px; background: var(--paper2); border-top: 1px solid var(--blue); display: grid; gap: 22px; }
+  .sheets-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); border-top: 1px solid var(--blue); border-left: 1px solid var(--blue); }
+  .ds { display: grid; gap: 10px; width: 100%; height: 100%; padding: 16px; background: none; border: 0; border-right: 1px solid var(--blue); border-bottom: 1px solid var(--blue); text-align: left; cursor: pointer; color: inherit; transition: background-color .2s; }
+  .ds:hover, .ds:focus-visible { background: #fff; }
+  .ds-img { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #ddd; }
+  .ds-img img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.9); transition: transform .4s; }
+  .ds:hover .ds-img img { transform: scale(1.04); }
+  .cr { position: absolute; width: 14px; height: 14px; border: 0 solid #fff; }
+  .cr.tl { left: 6px; top: 6px; border-width: 2px 0 0 2px; } .cr.tr { right: 6px; top: 6px; border-width: 2px 2px 0 0; }
+  .cr.bl { left: 6px; bottom: 6px; border-width: 0 0 2px 2px; } .cr.br { right: 6px; bottom: 6px; border-width: 0 2px 2px 0; }
+  .ds-head { display: flex; justify-content: space-between; color: var(--blue); }
+  .ds-name { font-size: 19px; font-weight: 600; line-height: 1.2; }
+  .ds-row { display: grid; grid-template-columns: 52px 1fr; gap: 8px; font-size: 13px; color: var(--muted); border-top: 1px solid rgb(31 59 216 / .25); padding-top: 6px; }
+  .ds-row .mono { font-size: 10px; color: var(--blue); }
+  .bom-t { margin-top: 40px; }
+  .bom { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); border-top: 1px solid var(--blue); }
+  .bom li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgb(31 59 216 / .25); font-size: 15px; }
+  .bom .mono { color: var(--blue); }
+
+  .sign { min-height: 100svh; }
+  .signbox { display: grid; gap: 14px; padding: 22px; border: 1px solid #fff; }
+  .signbox > .mono { margin: 0; color: #cdd5ff; }
+  .sign-mail { font: 300 clamp(22px, 3vw, 40px)/1.1 var(--tx); overflow-wrap: anywhere; padding-bottom: 12px; border-bottom: 1px dashed #fff; text-decoration: none; }
+  .sign-mail:hover { text-decoration: underline; }
+  .foot { color: #cdd5ff; margin: 24px 0 40px; }
+
+  .cursor { position: fixed; left: 20px; bottom: 20px; z-index: 45; margin: 0; padding: 6px 8px; background: var(--paper2); color: var(--blue); border: 1px solid var(--blue); pointer-events: none; }
+  @media (hover: none) { .cursor { display: none; } }
+
+  /* Mobile: the figure becomes a framed window at the top of each sheet */
+  @media (max-width: 860px) {
+    .frame { display: none; }
+    .tb { left: 0; right: 0; top: 0; }
+    .fig { top: calc(var(--tb) + 8px); bottom: auto; height: 40svh; left: 0; right: 0; width: auto; }
+    .fig-label { left: 12px; }
+    .dims text { font-size: 18px; }
+    .sheet { align-content: start; padding-top: calc(var(--tb) + 40svh + 24px); }
+    .sheet-body { background: color-mix(in srgb, var(--paper) 88%, transparent); }
+    .dark .sheet-body { background: color-mix(in srgb, var(--blue) 90%, transparent); }
+    .stamp { display: none; }
+    .register { padding-top: 64px; }
+  }
+</style>
+
+<script>
+  import type { Chapter } from '../../scripts/particles';
+  import { lazyParticles } from '../../scripts/lazy-particles';
+  import { trackChapters, pauseButton } from '../../scripts/story';
+  import { launchAR, mountViewer } from '../../scripts/ar';
+
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  const root = document.documentElement;
+  const chEls = [...document.querySelectorAll<HTMLElement>('[data-ch]')];
+  const chapters: Chapter[] = chEls.map((el) => ({ shape: el.dataset.shape as Chapter['shape'], color: el.dataset.dark ? '#ffffff' : '#1f3bd8', accent: el.dataset.dark ? '#ffd166' : '#e2401c', bg: el.dataset.dark ? '#1f3bd8' : '#e8e6df' }));
+  const fig = document.querySelector<HTMLElement>('[data-fig]')!;
+  const host = document.querySelector<HTMLElement>('[data-pt]')!;
+  const sheetEl = document.querySelector<HTMLElement>('[data-sheet]')!;
+  const figN = document.querySelector<HTMLElement>('[data-fig-n]')!;
+  const figName = document.querySelector<HTMLElement>('[data-fig-name]')!;
+  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+
+  const pt = lazyParticles(host, chapters, { base, look: 'blueprint', colorful: false });
+  const wide = matchMedia('(min-width: 861px)');
+  const place = () => pt?.align(0);
+  place(); wide.addEventListener('change', place);
+
+  let active = -1;
+  trackChapters(chEls, (p, a) => {
+    pt?.set(p);
+    if (a === active) return;
+    active = a;
+    const el = chEls[a];
+    fig.classList.toggle('at-spec', a === 0);
+    fig.classList.toggle('on-dark', !!el.dataset.dark);
+    figN.textContent = el.dataset.n!;
+    figName.textContent = a === 0 ? 'Vista frontal' : el.dataset.name!;
+    sheetEl.textContent = el.dataset.n!;
+    navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === el.id)));
+  });
+
+  // The figure steps aside while the register (a full-width grid) is on screen.
+  new IntersectionObserver(([e]) => {
+    fig.classList.toggle('off', e.isIntersecting);
+    if (e.isIntersecting) { sheetEl.textContent = '08'; navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === 'entregas'))); }
+  }, { rootMargin: '-35% 0px -35% 0px' }).observe(document.getElementById('entregas')!);
+
+  // CAD layers
+  const layersBtn = document.querySelector<HTMLButtonElement>('.tb-layers')!;
+  const layers = document.getElementById('layers')!;
+  layersBtn.addEventListener('click', () => {
+    const open = layers.hidden;
+    layers.hidden = !open;
+    layersBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !layers.hidden) { layers.hidden = true; layersBtn.setAttribute('aria-expanded', 'false'); layersBtn.focus(); } });
+  document.querySelectorAll<HTMLInputElement>('[data-layer]').forEach((c) => c.addEventListener('change', () => root.classList.toggle(`no-${c.dataset.layer}`, !c.checked)));
+  // Pause lives in the layers panel here: reuse the shared toggle through a hidden proxy button.
+  const box = document.querySelector<HTMLInputElement>('[data-pause-box]')!;
+  const proxy = Object.assign(document.createElement('button'), { hidden: true });
+  proxy.dataset.pause = 'Pausar'; proxy.dataset.play = 'Reanudar';
+  document.body.append(proxy);
+  pauseButton(proxy);
+  box.checked = root.classList.contains('paused');
+  box.addEventListener('change', () => { if (box.checked !== root.classList.contains('paused')) proxy.click(); });
+
+  // Cursor in millimetres (1 px ≈ 0.2645 mm at 96 dpi)
+  const cur = document.querySelector<HTMLElement>('[data-cursor]')!;
+  addEventListener('pointermove', (e) => {
+    const mm = (v: number) => String(Math.round(v * 0.2645)).padStart(4, '0');
+    cur.textContent = `X ${mm(e.clientX)} · Y ${mm(e.clientY + scrollY)} mm`;
+  }, { passive: true });
+
+  // 2D sketch puppet
+  const sketch = document.querySelector<SVGSVGElement>('.sketch svg[data-puppet]');
+  if (sketch) new IntersectionObserver(async ([e], o) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    const { mountPuppet } = await import('../../scripts/puppet');
+    mountPuppet(sketch, 'idea');
+  }, { rootMargin: '200px' }).observe(sketch);
+
+  // AR
+  const arHost = document.querySelector<HTMLElement>('[data-ar-host]')!;
+  const arStatus = document.querySelector<HTMLElement>('[data-ar-status]');
+  document.querySelector('[data-ar-go]')?.addEventListener('click', () => launchAR(arHost, base, arStatus));
+  document.querySelector('[data-ar-view]')?.addEventListener('click', async () => { (await mountViewer(arHost, base, arStatus)).focus(); });
+
+  // Copy email
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+  copy?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(copy.dataset.copy!); } catch { /* visible on the page anyway */ }
+    const t = copy.textContent; copy.textContent = '¡Copiado!'; if (copyStatus) copyStatus.textContent = 'Correo copiado';
+    setTimeout(() => { copy.textContent = t; }, 1600);
+  });
+</script>
