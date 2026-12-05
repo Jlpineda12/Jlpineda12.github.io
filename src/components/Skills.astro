@@ -1,0 +1,182 @@
+---
+// The five crafts. On wide screens the character stands in a sticky colour frame on the left
+// and acts out whichever craft is in view on the right; on phones the frame sticks to the top.
+import Doodle from './Doodle.astro';
+import { getData, getSkills, t, WORLD_COLOR, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ui = t(lang);
+const skills = getSkills(lang);
+const { projects } = getData(lang);
+const name = (slug: string) => projects.find((p) => p.slug === slug)?.name ?? slug;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const doodle = { juegos: 'pad', '3d': 'cube', vr: 'visor', software: 'code', diseno: 'pen' } as const;
+---
+<section class="skills section" id="habilidades" aria-labelledby="skills-title">
+  <header class="sec-head">
+    <p class="pixel sec-kicker"><b>01</b> — {ui.skills.kicker}</p>
+    <h2 class="whisper sec-title" id="skills-title" data-reveal>{ui.skills.title}</h2>
+    <p class="sec-lead" data-reveal>{ui.skills.lead}</p>
+  </header>
+
+  <div class="sk-grid">
+    <div class="sk-stage" data-sk-stage style={`--c:${WORLD_COLOR[skills[0].id]}`}>
+      <div class="sk-frame">
+        <span class="sk-num display" aria-hidden="true" data-sk-num>01</span>
+        <span class="sk-label pixel" aria-hidden="true" data-sk-label>{skills[0].title}</span>
+        <div class="sk-floor checker" aria-hidden="true"></div>
+        <div class="stage-slot" data-slot="skills" data-frame="wide" data-act={skills[0].anim} aria-hidden="true">
+          <img class="stage-poster" src={`${base}character/pose-rest.webp`} alt="" width="600" height="900" loading="lazy" />
+        </div>
+        <button class="sk-wire pixel" type="button" aria-pressed="false" data-wire data-on={ui.skills.solid} data-off={ui.skills.wire} hidden>{ui.skills.wire}</button>
+      </div>
+    </div>
+
+    <ol class="sk-list" role="list">
+      {skills.map((s, i) => (
+        <li class="skill" id={`skill-${s.id}`} data-skill={s.id} data-anim={s.anim} data-color={WORLD_COLOR[s.id]} data-n={String(i + 1).padStart(2, '0')} data-title={s.title} style={`--c:${WORLD_COLOR[s.id]}`}>
+          <div class="sk-card">
+            <div class="sk-head">
+              <span class="sk-badge"><Doodle kind={doodle[s.id as keyof typeof doodle]} /></span>
+              <span class="pixel sk-idx">{String(i + 1).padStart(2, '0')} / {String(skills.length).padStart(2, '0')}</span>
+            </div>
+            <h3 class="display sk-title">{s.title}</h3>
+            <p class="sk-text">{s.text}</p>
+            <p class="pixel sk-sub">{ui.skills.tools}</p>
+            <ul class="chips" role="list">{s.tools.map((tool) => <li class="chip">{tool}</li>)}</ul>
+            <p class="pixel sk-sub">{ui.skills.see}</p>
+            <ul class="sk-links" role="list">
+              {s.projects.map((slug) => (
+                <li><a class="arrow-link" href={`#p-${slug}`} data-open-project={slug}>{name(slug)}</a></li>
+              ))}
+              {s.id === 'vr' && <li><a class="arrow-link" href="#ar">{ui.skills.ar}</a></li>}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .skills { border-bottom: 1px solid var(--line); }
+  .sk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+  .sk-stage {
+    position: sticky; top: calc(var(--nav-h) + 20px);
+    height: calc(100svh - var(--nav-h) - 40px); min-height: 460px;
+  }
+  .sk-frame {
+    position: relative; height: 100%;
+    background: var(--c);
+    border: 2px solid var(--ink);
+    overflow: hidden;
+    transition: background-color .6s var(--ease);
+  }
+  .sk-num {
+    position: absolute; left: 18px; top: 10px; z-index: 0;
+    font-size: clamp(110px, 16vw, 260px); line-height: .8;
+    color: rgb(20 20 20 / .14);
+  }
+  .sk-label {
+    position: absolute; right: 0; top: 0; z-index: 3;
+    background: var(--ink); color: var(--paper); padding: 9px 12px;
+  }
+  .sk-floor {
+    --sq: 26px;
+    position: absolute; left: 50%; bottom: -6%;
+    width: 120%; aspect-ratio: 1;
+    transform: translateX(-50%) perspective(600px) rotateX(76deg);
+    transform-origin: 50% 100%;
+    -webkit-mask: radial-gradient(closest-side, #000 55%, transparent 72%);
+    mask: radial-gradient(closest-side, #000 55%, transparent 72%);
+    opacity: .9;
+  }
+  .sk-frame .stage-slot { position: absolute; inset: 6% 0 2%; z-index: 2; }
+  .sk-frame .stage-poster { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); transition: opacity .5s; }
+  :global(.sk-frame .has-stage) > .stage-poster { opacity: 0; }
+  .sk-wire {
+    position: absolute; left: 12px; bottom: 12px; z-index: 3;
+    min-height: 40px; padding: 0 12px;
+    background: #fff; border: 2px solid var(--ink); cursor: pointer;
+  }
+  .sk-wire[aria-pressed='true'] { background: var(--ink); color: #fff; }
+
+  .sk-list { margin: 0; padding: 0; list-style: none; }
+  .skill {
+    min-height: calc(100svh - var(--nav-h) - 40px);
+    display: flex; align-items: center;
+    border-top: 1px solid var(--line);
+  }
+  .skill:first-child { border-top: 0; }
+  .sk-card { display: grid; gap: 16px; padding: clamp(32px, 5vw, 64px) 0; max-width: 560px; }
+  .sk-head { display: flex; align-items: center; justify-content: space-between; }
+  .sk-badge { width: 64px; display: block; }
+  .sk-idx { color: var(--muted); }
+  .sk-title { font-size: clamp(44px, 5.2vw, 84px); }
+  .sk-title::after {
+    content: ''; display: block; width: 72px; height: 8px; margin-top: 18px;
+    background: var(--c); border: 2px solid var(--ink);
+  }
+  .sk-text { font-size: clamp(18px, 1.5vw, 22px); font-weight: 300; line-height: 1.45; max-width: 40ch; }
+  .sk-sub { color: var(--muted); margin-top: 6px; }
+  .sk-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
+
+  @media (max-width: 860px) {
+    .sk-grid { grid-template-columns: 1fr; }
+    .sk-stage {
+      top: var(--nav-h); z-index: 5;
+      height: 42svh; min-height: 260px;
+      margin: 0 calc(var(--gut) * -1);
+    }
+    .sk-frame { border-left: 0; border-right: 0; }
+    .sk-num { font-size: 120px; }
+    .skill { min-height: 0; align-items: flex-start; }
+    .sk-card { padding: 40px 0 72px; }
+  }
+</style>
+
+<script>
+  // As each craft comes into view: recolour the frame, update the big number and label,
+  // and ask the character to act it out. The wireframe toggle only shows for 3D.
+  const stage = document.querySelector<HTMLElement>('[data-sk-stage]');
+  const num = document.querySelector<HTMLElement>('[data-sk-num]');
+  const label = document.querySelector<HTMLElement>('[data-sk-label]');
+  const wire = document.querySelector<HTMLButtonElement>('[data-wire]');
+  const items = [...document.querySelectorAll<HTMLElement>('.skill')];
+  let current = '';
+  const activate = (li: HTMLElement) => {
+    if (li.dataset.skill === current || !stage) return;
+    current = li.dataset.skill!;
+    stage.style.setProperty('--c', li.dataset.color!);
+    if (num) num.textContent = li.dataset.n!;
+    if (label) label.textContent = li.dataset.title!;
+    document.dispatchEvent(new CustomEvent('jose:act', { detail: { slot: 'skills', act: li.dataset.anim } }));
+    if (wire) {
+      const is3d = li.dataset.anim === 'turntable';
+      wire.hidden = !is3d;
+      if (!is3d && wire.getAttribute('aria-pressed') === 'true') {
+        wire.setAttribute('aria-pressed', 'false');
+        wire.textContent = wire.dataset.off!;
+        document.dispatchEvent(new CustomEvent('jose:wire', { detail: false }));
+      }
+    }
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) activate(e.target as HTMLElement);
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  items.forEach((li) => io.observe(li));
+  // Keyboard users who tab into a craft's links get the same scene.
+  items.forEach((li) => li.addEventListener('focusin', () => activate(li)));
+
+  wire?.addEventListener('click', () => {
+    const on = wire.getAttribute('aria-pressed') !== 'true';
+    wire.setAttribute('aria-pressed', String(on));
+    wire.textContent = on ? wire.dataset.on! : wire.dataset.off!;
+    document.dispatchEvent(new CustomEvent('jose:wire', { detail: on }));
+  });
+</script>

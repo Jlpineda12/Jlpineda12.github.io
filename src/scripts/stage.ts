@@ -8,7 +8,7 @@
 // pointer, a hop when you poke him, a 360° turntable and a wireframe view of the mesh.
 import {
   AmbientLight, AnimationClip, AnimationMixer, AnimationUtils, Box3, Quaternion, QuaternionKeyframeTrack, Clock, Color, DataTexture, DirectionalLight, Group, HemisphereLight, LoopOnce,
-  LinearSRGBColorSpace, LoopRepeat, MathUtils, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, PerspectiveCamera, RedFormat,
+  LoopRepeat, MathUtils, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, PerspectiveCamera, RedFormat,
   Scene, SRGBColorSpace, Vector3, WebGLRenderer, type AnimationAction, type Bone, type Material, type Object3D,
   type MeshStandardMaterial,
 } from 'three';
@@ -88,8 +88,6 @@ export async function mountStage(base: string) {
     if (m.isMesh) {
       m.frustumCulled = false;
       const src = m.material as MeshStandardMaterial;
-      // The atlas was baked in linear space in Blender; read as sRGB it comes out far too dark.
-      if (src.map) { src.map.colorSpace = LinearSRGBColorSpace; src.map.needsUpdate = true; }
       m.material = new MeshToonMaterial({ map: src.map, color: src.color, gradientMap: ramp, transparent: src.transparent, alphaTest: src.alphaTest });
       src.dispose();
       originals.set(m, m.material);
@@ -327,7 +325,8 @@ export async function mountStage(base: string) {
   document.addEventListener('jose:pause', () => { play(act); run(true); });
   addEventListener('pointermove', () => { if (still() && active) run(true); }, { passive: true });
 
-  if (import.meta.env.DEV) (window as any).__jose = { mixer, actions, play, fadeTo, renderOnce, stop, start, model, outline, scene, camera };
+  if (import.meta.env.DEV) (window as any).__jose = { mixer, actions, play, fadeTo, renderOnce, stop, start, model, outline, scene, camera, renderer, rig, wear, setMorph,
+    setView: (w: number, h: number, f: Framing) => { framing = f; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame(); } };
   play('hello');
   choose();
   document.documentElement.classList.add('stage-ready');

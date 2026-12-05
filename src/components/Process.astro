@@ -1,0 +1,119 @@
+---
+// How José works, acted out by his 2D self (the vector puppet from his own PSD layers):
+// listen → think → idea → build → celebrate, each with its prop. GSAP and the puppet code
+// load only when the section comes near; without them the puppet still shows a calm pose.
+import Puppet from './Puppet.astro';
+import PuppetSprite from './PuppetSprite.astro';
+import { getData, t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ui = t(lang);
+const { process } = getData(lang);
+---
+<section class="process section" id="proceso" aria-labelledby="process-title">
+  <PuppetSprite />
+  <header class="sec-head">
+    <p class="pixel sec-kicker"><b>05</b> — {ui.process.kicker}</p>
+    <h2 class="whisper sec-title" id="process-title" data-reveal>{ui.process.title}</h2>
+  </header>
+
+  <div class="pr-grid">
+    <div class="pr-stage">
+      <div class="pr-card" data-pr-card>
+        <span class="pr-step pixel" aria-hidden="true" data-pr-step>01 · {process[0].name}</span>
+        <Puppet pose="listen" props live label={ui.process.puppet} class="pr-puppet" />
+        <span class="pr-dots" aria-hidden="true">{process.map((_, i) => <i class:list={{ on: i === 0 }}></i>)}</span>
+      </div>
+    </div>
+    <ol class="pr-list" role="list">
+      {process.map((s, i) => (
+        <li class="pr-item" data-anim={s.pose} data-label={`${String(i + 1).padStart(2, '0')} · ${s.name}`} data-i={i}>
+          <span class="pixel pr-n">{String(i + 1).padStart(2, '0')}</span>
+          <div class="pr-body">
+            <h3 class="display pr-name">{s.name}</h3>
+            <p class="pr-title">{s.title}</p>
+            <p class="pr-text">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process { border-bottom: 1px solid var(--line); }
+  .pr-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .pr-stage { position: sticky; top: calc(var(--nav-h) + 24px); }
+  .pr-card {
+    position: relative; aspect-ratio: 4 / 5; max-height: calc(100svh - var(--nav-h) - 60px);
+    background: var(--lilac); border: 2px solid var(--ink);
+    display: grid; place-items: end center; overflow: hidden;
+    background-image: radial-gradient(rgb(20 20 20 / .16) 1.5px, transparent 1.6px);
+    background-size: 18px 18px;
+  }
+  .pr-step { position: absolute; left: 0; top: 0; background: var(--ink); color: var(--paper); padding: 9px 12px; z-index: 2; }
+  .pr-card :global(.pr-puppet) { width: 76%; height: auto; margin-bottom: -1%; }
+  .pr-dots { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; }
+  .pr-dots i { width: 10px; height: 10px; border: 2px solid var(--ink); background: #fff; transition: background-color .3s; }
+  .pr-dots i.on { background: var(--ink); }
+
+  .pr-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+  .pr-item {
+    display: grid; grid-template-columns: 56px 1fr; gap: 18px;
+    padding: clamp(24px, 3vw, 40px) 0; border-bottom: 1px solid var(--line);
+    cursor: default; transition: background-color .3s, padding .3s var(--ease);
+  }
+  .pr-item.on { background: var(--bone); padding-left: 14px; }
+  .pr-n { padding-top: 10px; color: var(--muted); }
+  .pr-body { display: grid; gap: 8px; }
+  .pr-name { font-size: clamp(34px, 3.6vw, 56px); }
+  .pr-title { font-weight: 550; font-size: 18px; }
+  .pr-text { color: var(--muted); max-width: 52ch; }
+
+  @media (max-width: 860px) {
+    .pr-grid { grid-template-columns: 1fr; }
+    .pr-stage { top: var(--nav-h); z-index: 5; margin: 0 calc(var(--gut) * -1); }
+    .pr-card { aspect-ratio: auto; height: 34svh; min-height: 220px; border-left: 0; border-right: 0; }
+    .pr-card :global(.pr-puppet) { width: auto; height: 100%; }
+  }
+</style>
+
+<script>
+  const section = document.getElementById('proceso')!;
+  const svg = section.querySelector<SVGSVGElement>('svg[data-puppet]');
+  const items = [...section.querySelectorAll<HTMLElement>('.pr-item')];
+  const step = section.querySelector<HTMLElement>('[data-pr-step]');
+  const dots = [...section.querySelectorAll<HTMLElement>('.pr-dots i')];
+  let puppet: { play: (a: any) => void } | null = null;
+  let current = -1;
+
+  const activate = (li: HTMLElement) => {
+    const i = Number(li.dataset.i);
+    if (i === current) return;
+    current = i;
+    items.forEach((x) => x.classList.toggle('on', x === li));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    if (step) step.textContent = li.dataset.label!;
+    puppet?.play(li.dataset.anim);
+  };
+
+  // Load GSAP + the puppet only when the section is close.
+  const near = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting || !svg) return;
+    near.disconnect();
+    const { mountPuppet } = await import('../scripts/puppet');
+    puppet = mountPuppet(svg, 'listen', { follow: true });
+    const li = items[Math.max(0, current)];
+    current = -1;
+    activate(li);
+  }, { rootMargin: '300px 0px' });
+  near.observe(section);
+
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) activate(e.target as HTMLElement);
+  }, { rootMargin: '-40% 0px -45% 0px' });
+  items.forEach((li) => {
+    io.observe(li);
+    li.addEventListener('pointerenter', () => activate(li));
+  });
+</script>

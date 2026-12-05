@@ -1,0 +1,289 @@
+---
+// The gallery: every project a framed print on a mat in its world's colour, hairlines between
+// them edge to edge. Filters by world. Each card opens a native <dialog> with what José did,
+// the stack, and the media (video, YouTube, Sketchfab or a playable embed) loaded on demand.
+import { fill, getData, t, WORLD_COLOR, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ui = t(lang);
+const { projects, worlds } = getData(lang);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const worldName = (id: string) => worlds.find((w) => w.id === id)?.name ?? id;
+const filters = [{ id: 'all', name: ui.work.all }, ...worlds.map((w) => ({ id: w.id, name: w.name }))];
+---
+<section class="work section" id="trabajo" aria-labelledby="work-title">
+  <header class="sec-head">
+    <p class="pixel sec-kicker"><b>02</b> — {ui.work.kicker}</p>
+    <h2 class="whisper sec-title" id="work-title" data-reveal>{ui.work.title}</h2>
+    <p class="pixel wk-count" aria-hidden="true">{fill(ui.work.count, projects.length)}</p>
+  </header>
+
+  <div class="wk-filters" role="group" aria-label={ui.work.filter}>
+    {filters.map((f, i) => (
+      <button type="button" class="wk-filter" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'} style={f.id !== 'all' ? `--c:${WORLD_COLOR[f.id]}` : undefined}>
+        {f.id !== 'all' && <span class="wk-dot" aria-hidden="true"></span>}{f.name}
+      </button>
+    ))}
+  </div>
+  <p class="sr-only" aria-live="polite" data-wk-status data-tpl={ui.work.showing}></p>
+
+  <ul class="gallery" role="list">
+    {projects.map((p, i) => (
+      <li class="card" data-world={p.world} style={`--c:${WORLD_COLOR[p.world]}`}>
+        <button class="card-hit" type="button" data-open-project={p.slug} aria-haspopup="dialog">
+          <span class="card-top pixel">
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            <span>{worldName(p.world)}</span>
+            <span>{p.year ?? ''}</span>
+          </span>
+          <span class="card-mat">
+            <img class="card-img" src={`${base}${p.poster}`} alt="" loading="lazy" decoding="async" width="800" height="600" />
+            {p.video && <video class="card-vid" muted loop playsinline preload="none" data-src={`${base}${p.video}`} aria-hidden="true"></video>}
+            {p.isNew && <span class="card-new pixel">{ui.work.isNew}</span>}
+          </span>
+          <span class="card-body">
+            <span class="card-name">{p.name}</span>
+            <span class="card-kind">{p.kind}</span>
+            <span class="card-role pixel">{p.solo ? ui.work.solo : p.role.join(' · ')}</span>
+          </span>
+          <span class="sr-only">— {ui.work.open}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  {projects.map((p) => (
+    <dialog class="pj" id={`p-${p.slug}`} aria-labelledby={`p-${p.slug}-t`} style={`--c:${WORLD_COLOR[p.world]}`}>
+      <div class="pj-inner">
+        <button class="pj-close" type="button" data-close aria-label={ui.close}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.5" /></svg>
+        </button>
+        <div class="pj-media" data-media>
+          {p.video ? (
+            <video class="pj-video" muted loop playsinline controls preload="none" poster={`${base}${p.poster}`} data-autoplay>
+              <source src={`${base}${p.video}`} type="video/mp4" />
+            </video>
+          ) : (
+            <img src={`${base}${p.poster}`} alt="" loading="lazy" decoding="async" width="800" height="600" />
+          )}
+          {(p.youtube || p.embed) && (
+            <button class="btn pj-play" type="button" data-embed={p.youtube ? `https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0&playsinline=1` : p.embed} data-title={p.name}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor" /></svg>{ui.work.playHere}
+            </button>
+          )}
+        </div>
+        <div class="pj-info">
+          <p class="pixel pj-meta"><span class="pj-tag">{worldName(p.world)}</span>{p.year && <span>{p.year}</span>}{p.status && <span>{p.status}</span>}</p>
+          <h2 class="display pj-title" id={`p-${p.slug}-t`}>{p.name}</h2>
+          <p class="pj-kind">{p.kind}</p>
+          <p class="pj-summary">{p.summary}</p>
+          <div class="pj-block">
+            <p class="pixel pj-sub">{ui.work.role} <span class="pj-solo">{p.solo ? ui.work.solo : ui.work.team}</span></p>
+            <ul class="pj-roles" role="list">{p.role.map((r) => <li>{r}</li>)}</ul>
+          </div>
+          <div class="pj-block">
+            <p class="pixel pj-sub">{ui.work.stack}</p>
+            <ul class="chips" role="list">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+          </div>
+          {p.models && (
+            <div class="pj-block">
+              <p class="pixel pj-sub">{ui.work.try3d}</p>
+              <ul class="pj-models" role="list">
+                {p.models.map((m) => (
+                  <li>
+                    <button type="button" data-embed={`https://sketchfab.com/models/${m.uid}/embed?autostart=1&ui_theme=dark&dnt=1`} data-title={m.name}>
+                      <img src={`${base}img/sketchfab/${m.uid}.jpg`} alt="" loading="lazy" width="160" height="120" />
+                      <span>{m.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <a class="btn pj-cta" href={p.url} target="_blank" rel="noopener">{p.linkLabel}<span class="sr-only"> ({lang === 'es' ? 'abre en otra pestaña' : 'opens in a new tab'})</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+          </a>
+        </div>
+      </div>
+    </dialog>
+  ))}
+</section>
+
+<style>
+  .wk-count { color: var(--muted); }
+  .wk-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .wk-filter {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 16px;
+    background: transparent; border: 1.5px solid var(--ink); border-radius: 999px;
+    font-size: 14px; cursor: pointer; transition: background-color .2s, color .2s;
+  }
+  .wk-filter:hover { background: var(--bone); }
+  .wk-filter[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .wk-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }
+  .wk-filter[aria-pressed='true'] .wk-dot { border-color: var(--paper); }
+
+  .gallery {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 calc(var(--gut) * -1); padding: 0; list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 1400px) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Hairlines that survive filtering: each card draws its own right and bottom rule. */
+  .gallery { overflow: hidden; }
+  .card { box-shadow: 1px 1px 0 var(--line); }
+  .card[hidden] { display: none; }
+  .card-hit {
+    display: grid; gap: 18px; width: 100%; height: 100%;
+    padding: clamp(18px, 3vw, 44px);
+    background: transparent; border: 0; text-align: left; cursor: pointer;
+    transition: background-color .3s var(--ease);
+  }
+  .card-hit:hover { background: var(--bone); }
+  .card-hit:focus-visible { outline-offset: -6px; }
+  .card-top { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; color: var(--muted); }
+  .card-mat {
+    position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden;
+    background: var(--c); padding: clamp(12px, 2vw, 26px);
+  }
+  .card-img, .card-vid {
+    position: absolute; inset: clamp(12px, 2vw, 26px);
+    width: calc(100% - 2 * clamp(12px, 2vw, 26px)); height: calc(100% - 2 * clamp(12px, 2vw, 26px));
+    object-fit: cover; border: 2px solid var(--ink);
+    transition: transform .5s var(--ease);
+  }
+  .card-vid { opacity: 0; transition: opacity .3s, transform .5s var(--ease); }
+  .card-vid.on { opacity: 1; }
+  .card-hit:hover .card-img, .card-hit:hover .card-vid { transform: translateY(-6px) rotate(-.6deg); }
+  .card-new { position: absolute; top: 0; right: 0; background: var(--ink); color: var(--sun); padding: 7px 10px; }
+  .card-body { display: grid; gap: 6px; }
+  .card-name { font-size: clamp(24px, 2.3vw, 34px); font-weight: 300; letter-spacing: -.02em; line-height: 1.1; }
+  .card-kind { color: var(--muted); }
+  .card-role { margin-top: 4px; font-size: 11px; }
+  @media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
+
+  /* Dialog */
+  .pj {
+    width: min(1180px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px);
+    padding: 0; border: 2px solid var(--ink); border-radius: 0;
+    background: var(--paper); color: var(--ink);
+    overflow: auto; overscroll-behavior: contain;
+  }
+  .pj::backdrop { background: rgb(20 20 20 / .62); backdrop-filter: blur(4px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pj[open] { animation: pj-in .45s var(--ease); }
+    .pj[open]::backdrop { animation: fade .3s ease; }
+  }
+  @keyframes pj-in { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+  @keyframes fade { from { opacity: 0; } }
+  .pj-inner { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); position: relative; }
+  .pj-close {
+    position: absolute; top: 0; right: 0; z-index: 3;
+    width: 52px; height: 52px; display: grid; place-items: center;
+    background: var(--ink); color: var(--paper); border: 0; cursor: pointer;
+  }
+  .pj-close svg { width: 18px; height: 18px; }
+  .pj-media {
+    position: relative; background: var(--c); padding: clamp(14px, 2.4vw, 32px);
+    display: grid; align-content: center; gap: 14px;
+  }
+  .pj-media > img, .pj-media > video, .pj-media :global(iframe) {
+    width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--ink); background: #000;
+  }
+  .pj-media :global(iframe) { aspect-ratio: 16 / 10; }
+  .pj-play { justify-self: start; }
+  .pj-info { display: grid; gap: 16px; align-content: start; padding: clamp(24px, 3.4vw, 48px); padding-top: clamp(56px, 4vw, 64px); }
+  .pj-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); }
+  .pj-tag { background: var(--c); color: var(--ink); padding: 3px 8px; border: 1.5px solid var(--ink); }
+  .pj-title { font-size: clamp(38px, 4.4vw, 64px); }
+  .pj-kind { font-weight: 500; }
+  .pj-summary { font-weight: 300; font-size: 17px; line-height: 1.55; color: #2a2926; }
+  .pj-block { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .pj-sub { color: var(--muted); display: flex; justify-content: space-between; gap: 12px; }
+  .pj-solo { color: var(--ink); }
+  .pj-roles { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .pj-roles li { display: flex; gap: 10px; align-items: baseline; font-size: 17px; }
+  .pj-roles li::before { content: '✦'; font-size: 12px; color: var(--ink); }
+  .pj-models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .pj-models button { display: grid; gap: 6px; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; font-size: 13px; }
+  .pj-models img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1.5px solid var(--ink); }
+  .pj-models button:hover img { outline: 3px solid var(--c); }
+  .pj-cta { justify-self: start; margin-top: 6px; }
+  @media (max-width: 860px) {
+    .pj { width: 100vw; max-height: 100dvh; height: 100dvh; border: 0; margin: 0; }
+    .pj-inner { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  // Filters
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const status = document.querySelector<HTMLElement>('[data-wk-status]');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.filter!;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let n = 0;
+    cards.forEach((c) => { const show = f === 'all' || c.dataset.world === f; c.hidden = !show; if (show) n++; });
+    if (status) status.textContent = status.dataset.tpl!.replace('{n}', String(n));
+  }));
+
+  // Covers: the animated loop plays on hover/focus only (and never with reduced motion).
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLButtonElement>('.card-hit').forEach((hit) => {
+    const v = hit.querySelector<HTMLVideoElement>('.card-vid');
+    if (!v) return;
+    const on = () => {
+      if (calm.matches || document.documentElement.classList.contains('paused')) return;
+      if (!v.src) v.src = v.dataset.src!;
+      v.play().then(() => v.classList.add('on')).catch(() => {});
+    };
+    const off = () => { v.pause(); v.classList.remove('on'); };
+    hit.addEventListener('pointerenter', on);
+    hit.addEventListener('pointerleave', off);
+    hit.addEventListener('focus', on);
+    hit.addEventListener('blur', off);
+  });
+
+  // Dialogs (native: focus trap, Esc and inert background come for free)
+  let opener: HTMLElement | null = null;
+  const open = (slug: string, from: HTMLElement) => {
+    const d = document.getElementById(`p-${slug}`) as HTMLDialogElement | null;
+    if (!d) return;
+    opener = from;
+    d.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    const v = d.querySelector<HTMLVideoElement>('video[data-autoplay]');
+    if (v && !calm.matches) v.play().catch(() => {});
+  };
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('[data-open-project]');
+    if (!t) return;
+    e.preventDefault();
+    open(t.dataset.openProject!, t);
+  });
+  document.querySelectorAll<HTMLDialogElement>('dialog.pj').forEach((d) => {
+    d.querySelector('[data-close]')!.addEventListener('click', () => d.close());
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // backdrop
+    d.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+      d.querySelectorAll('video').forEach((v) => v.pause());
+      d.querySelectorAll('iframe').forEach((f) => f.remove()); // stop embeds
+      d.querySelector<HTMLElement>('.pj-media > :first-child')?.removeAttribute('hidden');
+      opener?.focus();
+    });
+    // Embeds load only when asked for (YouTube, playable demo, Sketchfab models)
+    d.querySelectorAll<HTMLButtonElement>('[data-embed]').forEach((b) => b.addEventListener('click', () => {
+      const media = d.querySelector<HTMLElement>('[data-media]')!;
+      media.querySelectorAll('iframe').forEach((f) => f.remove());
+      media.querySelectorAll('video').forEach((v) => v.pause());
+      const first = media.querySelector<HTMLElement>(':scope > img, :scope > video');
+      if (first) first.hidden = true;
+      const f = Object.assign(document.createElement('iframe'), {
+        src: b.dataset.embed!, title: b.dataset.title!, allow: 'autoplay; fullscreen; xr-spatial-tracking; encrypted-media; picture-in-picture', allowFullscreen: true, loading: 'lazy',
+      });
+      media.prepend(f);
+      f.focus();
+    }));
+  });
+</script>

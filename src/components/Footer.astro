@@ -1,0 +1,37 @@
+---
+import { getData, homeUrl, t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ui = t(lang);
+const { site } = getData(lang);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+---
+<footer class="foot">
+  <div class="foot-checker checker" aria-hidden="true"></div>
+  <div class="foot-row">
+    <p class="foot-name display">{site.name.first} {site.name.last}</p>
+    <p class="foot-made">{ui.footer.made}</p>
+    <div class="foot-links">
+      <a href={homeUrl(other)} hreflang={other} lang={other}>{ui.switchTo}</a>
+      <a href="#top">{ui.footer.top} ↑</a>
+    </div>
+  </div>
+  <p class="foot-copy pixel">© 2026 {site.name.first} {site.name.last} · Bogotá, Colombia</p>
+</footer>
+
+<style>
+  .foot { background: var(--ink); color: var(--paper); }
+  .foot-checker { --sq: 14px; --a: var(--ink); --b: var(--paper); height: 28px; }
+  .foot-row {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center;
+    padding: 40px var(--gut) 24px;
+  }
+  .foot-name { font-size: clamp(28px, 3vw, 44px); color: var(--sun); }
+  .foot-made { color: #c9c6be; max-width: 52ch; }
+  .foot-links { display: flex; gap: 20px; }
+  .foot-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .foot-links a:hover { color: var(--sun); }
+  .foot-copy { padding: 0 var(--gut) 32px; color: #a7a49c; }
+  .foot :focus-visible { outline-color: var(--sun); }
+  @media (max-width: 860px) { .foot-row { grid-template-columns: 1fr; } }
+</style>
