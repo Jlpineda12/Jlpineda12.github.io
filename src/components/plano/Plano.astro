@@ -177,7 +177,7 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
   ))}
 
   <!-- Delivery register: every project as a datasheet -->
-  <section class="register" id="entregas" aria-labelledby="entregas-t">
+  <section class="register" id="entregas" aria-labelledby="entregas-t" data-n={w.register.n} data-name={w.register.kicker}>
     <div class="reg-head">
       <div>
         <p class="mono kicker"><span class="sheet-n">{w.register.n}</span> {w.register.kicker}</p>
@@ -635,6 +635,7 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
   };
 
   let active = -1;
+  let inReg = false; // the register is on screen
   trackChapters(chEls, (p, a) => {
     pt.set(p);
     if (a === active) return;
@@ -648,9 +649,11 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
     figName.textContent = el.dataset.name!;
     figLines.replaceChildren(...el.dataset.fig!.split('|').map((l) => Object.assign(document.createElement('li'), { textContent: l })));
     card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
-    sheetEl.textContent = el.dataset.n!;
-    navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === el.id)));
-    type(`${verb} ${el.dataset.n} · ${el.dataset.name!.toUpperCase()}`);
+    if (!inReg) {
+      sheetEl.textContent = el.dataset.n!;
+      navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === el.id)));
+      type(`${verb} ${el.dataset.n} · ${el.dataset.name!.toUpperCase()}`);
+    }
     buildNotes(JSON.parse(el.dataset.notes || '[]'));
     if (el.dataset.pose) { pose = el.dataset.pose; puppet?.play(pose as never); }
     if (el.dataset.say) speak(el.dataset.say);
@@ -684,10 +687,18 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
   }
 
   // The figure steps aside while the register (a full-width grid) is on screen.
+  // Title block, nav and command line follow it there, and go back to the sheet when it leaves.
+  const reg = document.getElementById('entregas')!;
   new IntersectionObserver(([e]) => {
-    fig.classList.toggle('off', e.isIntersecting);
-    if (e.isIntersecting) { sheetEl.textContent = '08'; navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === 'entregas'))); }
-  }, { rootMargin: '-30% 0px -30% 0px' }).observe(document.getElementById('entregas')!);
+    if (e.isIntersecting === inReg) return;
+    inReg = e.isIntersecting;
+    fig.classList.toggle('off', inReg);
+    const el = inReg ? reg : chEls[active];
+    if (!el) return;
+    sheetEl.textContent = el.dataset.n!;
+    navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === el.id)));
+    type(`${verb} ${el.dataset.n} · ${el.dataset.name!.toUpperCase()}`);
+  }, { rootMargin: '-30% 0px -30% 0px' }).observe(reg);
 
   // Live dimension lines: each title measured in millimetres (1 px ≈ 0.2645 mm at 96 dpi).
   const cotas = [...document.querySelectorAll<HTMLElement>('.cota')];
