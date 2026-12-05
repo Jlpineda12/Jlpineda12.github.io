@@ -107,6 +107,7 @@ const es = {
   ar: { go: 'Verme en tu espacio', view: 'Girarme en 3D', loading: 'Cargando modelo…', noAr: 'Tu dispositivo no abre realidad aumentada: escanea el código con tu celular.', alt: 'José Luis en 3D: puedes girarlo y ponerlo en tu espacio' },
   register: {
     n: '08', kicker: 'Registro de entregas', title: '{n} proyectos entregados.', role: 'Rol', stack: 'Stack', bom: 'Lista de materiales',
+    filter: 'Filtrar por mundo', all: 'Todos', shown: 'Mostrando {n} proyectos', open: 'Abrir ficha', live: 'En movimiento',
     notesTitle: 'Notas generales',
     notes: [
       'Pienso como diseñador, construyo como ingeniero y pruebo como jugador.',
@@ -223,6 +224,7 @@ const en: Words = {
   ar: { go: 'See me in your space', view: 'Spin me in 3D', loading: 'Loading model…', noAr: 'Your device can’t open augmented reality: scan the code with your phone.', alt: 'José Luis in 3D: spin him and place him in your space' },
   register: {
     n: '08', kicker: 'Delivery register', title: '{n} projects delivered.', role: 'Role', stack: 'Stack', bom: 'Bill of materials',
+    filter: 'Filter by world', all: 'All', shown: 'Showing {n} projects', open: 'Open datasheet', live: 'In motion',
     notesTitle: 'General notes',
     notes: [
       'I think like a designer, build like an engineer and test like a player.',

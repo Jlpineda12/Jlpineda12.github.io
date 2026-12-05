@@ -145,17 +145,24 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
           </div>
         )}
         {s.projects.length > 0 && (
-          <ul class="refs" role="list" aria-label={w.sheetProjects}>
+          <ul class="deck" role="list" aria-label={w.sheetProjects} style={`--n:${s.projects.length}`}>
             {s.projects.map((slug, k) => {
               const p = bySlug(slug);
               return (
-                <li>
-                  <button type="button" class="ref" data-open-project={p.slug} aria-haspopup="dialog">
-                    <span class="mono ref-n">{s.n}.{k + 1}</span>
-                    <span class="ref-img"><img src={`${base}${p.poster}`} alt="" loading="lazy" width="160" height="120" /></span>
-                    <span class="ref-name">{p.name}</span>
-                    <span class="ref-role">{roleOf(p)}</span>
-                    <span class="ref-arrow" aria-hidden="true">→</span>
+                <li style={`--k:${k}`}>
+                  <button type="button" class="card" data-open-project={p.slug} aria-haspopup="dialog" data-tilt>
+                    <span class="card-in">
+                      <span class="card-img">
+                        <img src={`${base}${p.poster}`} alt="" loading="lazy" width="400" height="300" />
+                        {p.video && <video muted loop playsinline preload="none" data-src={`${base}${p.video}`} aria-hidden="true"></video>}
+                        <i class="cr tl"></i><i class="cr tr"></i><i class="cr bl"></i><i class="cr br"></i>
+                        <span class="card-glare"></span>
+                      </span>
+                      <span class="card-head mono"><span>{s.n}.{k + 1}</span><span>{p.year ?? worldName(p.world)}</span></span>
+                      <span class="card-name">{p.name}</span>
+                      <span class="card-role">{roleOf(p)}</span>
+                      <span class="card-more mono" aria-hidden="true">{w.register.open} →</span>
+                    </span>
                   </button>
                 </li>
               );
@@ -181,15 +188,31 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
         <ol>{w.register.notes.map((n) => <li>{n}</li>)}</ol>
       </div>
     </div>
-    <ul class="sheets-grid" role="list">
+    <div class="filter" role="group" aria-label={w.register.filter} data-filter>
+      <button type="button" aria-pressed="true" data-world="all">{w.register.all}<span class="mono">{projects.length}</span></button>
+      {worlds.map((x) => ({ x, c: projects.filter((p) => p.world === x.id).length })).filter((o) => o.c > 0).map(({ x, c }) => (
+        <button type="button" aria-pressed="false" data-world={x.id}>{x.name}<span class="mono">{c}</span></button>
+      ))}
+    </div>
+    <p class="sr-only" role="status" data-filter-status data-tpl={w.register.shown}></p>
+    <ul class="cards" role="list">
       {projects.map((p, i) => (
-        <li>
-          <button type="button" class="ds" data-open-project={p.slug} aria-haspopup="dialog">
-            <span class="ds-img"><img src={`${base}${p.poster}`} alt="" loading="lazy" width="800" height="600" /><i class="cr tl"></i><i class="cr tr"></i><i class="cr bl"></i><i class="cr br"></i></span>
-            <span class="ds-head"><span class="mono">P-{String(i + 1).padStart(2, '0')}</span><span class="mono">{worldName(p.world)}</span><span class="mono">{p.year ?? '—'}</span></span>
-            <span class="ds-name">{p.name}</span>
-            <span class="ds-row"><span class="mono">{w.register.role}</span><span>{roleOf(p)}</span></span>
-            <span class="ds-row"><span class="mono">{w.register.stack}</span><span>{p.stack.slice(0, 3).join(' · ')}</span></span>
+        <li data-world={p.world} style={`view-transition-name: ficha-${i}`}>
+          <button type="button" class="card card-lg" data-open-project={p.slug} aria-haspopup="dialog" data-tilt>
+            <span class="card-in">
+              <span class="card-img">
+                <img src={`${base}${p.poster}`} alt="" loading="lazy" width="800" height="600" />
+                {p.video && <video muted loop playsinline preload="none" data-src={`${base}${p.video}`} aria-hidden="true"></video>}
+                <i class="cr tl"></i><i class="cr tr"></i><i class="cr bl"></i><i class="cr br"></i>
+                <span class="card-glare"></span>
+                {p.video && <span class="card-live mono" aria-hidden="true">● {w.register.live}</span>}
+              </span>
+              <span class="card-head mono"><span>P-{String(i + 1).padStart(2, '0')}</span><span>{worldName(p.world)}</span><span>{p.year ?? '—'}</span></span>
+              <span class="card-name">{p.name}</span>
+              <span class="card-row"><span class="mono">{w.register.role}</span><span>{roleOf(p)}</span></span>
+              <span class="card-row"><span class="mono">{w.register.stack}</span><span class="chips">{p.stack.slice(0, 4).map((t) => <span>{t}</span>)}</span></span>
+              <span class="card-more mono" aria-hidden="true">{w.register.open} →</span>
+            </span>
           </button>
         </li>
       ))}
@@ -392,18 +415,40 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
   .fig.on-dark .narr-say { color: #fff; background: var(--blue2); border-color: #9fb0ff; }
   .fig.on-dark .narr-say::before { border-color: #9fb0ff; }
 
-  .refs { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid currentColor; }
-  .ref { display: grid; grid-template-columns: 52px 76px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; width: 100%; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid currentColor; text-align: left; cursor: pointer; color: inherit; }
-  .ref-n { grid-row: 1 / 3; color: var(--blue); }
-  .dark .ref-n { color: #cdd5ff; }
-  .ref-img { grid-row: 1 / 3; width: 76px; height: 56px; overflow: hidden; border: 1px solid currentColor; }
-  .ref-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-  .ref:hover .ref-img img { transform: scale(1.08); }
-  .ref-name { font-weight: 600; font-size: 17px; }
-  .ref-role { grid-column: 3; font-size: 13px; opacity: .8; }
-  .ref-arrow { grid-row: 1 / 3; grid-column: 4; font-size: 20px; transition: transform .2s; }
-  .ref:hover .ref-arrow, .ref:focus-visible .ref-arrow { transform: translateX(6px); }
-  .ref:hover .ref-name { text-decoration: underline; text-underline-offset: 4px; }
+  /* Project cards: technical index cards, fanned on each sheet. Hover or focus spreads the deck,
+     lifts the card, tilts it toward the pointer and plays its loop. */
+  .deck { list-style: none; margin: 18px 0 0; padding: 6px 0 14px; display: flex; gap: 14px; }
+  .deck li { position: relative; flex: 0 1 270px; min-width: 0; transform: translateX(calc(var(--k) * -46px)) rotate(calc((var(--k) - (var(--n) - 1) / 2) * 3.5deg)); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+  .deck:hover li, .deck:focus-within li { transform: none; }
+  .deck li:hover, .deck li:focus-within { z-index: 2; }
+  .card { display: block; width: 100%; height: 100%; padding: 0; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; perspective: 800px; }
+  .card-in { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 10px 10px 12px; background: var(--paper2); border: 1px solid var(--blue); box-shadow: 0 1px 0 var(--blue), 4px 4px 0 rgb(31 59 216 / .18); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .3s; }
+  .dark .card-in { background: var(--blue2); border-color: #9fb0ff; box-shadow: 4px 4px 0 rgb(0 0 0 / .25); }
+  .card.lift .card-in { box-shadow: 0 1px 0 var(--blue), 12px 16px 0 rgb(31 59 216 / .16); transform: translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .dark .card.lift .card-in { box-shadow: 12px 16px 0 rgb(0 0 0 / .28); }
+  .card-img { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #d9d7cf; transform: translateZ(18px); }
+  .card-img img, .card-img video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s, opacity .4s; }
+  .card-img video { opacity: 0; }
+  .card.playing video { opacity: 1; }
+  .card.lift .card-img img { transform: scale(1.06); }
+  .cr { position: absolute; z-index: 1; width: 14px; height: 14px; border: 0 solid #fff; }
+  .cr.tl { left: 6px; top: 6px; border-width: 2px 0 0 2px; } .cr.tr { right: 6px; top: 6px; border-width: 2px 2px 0 0; }
+  .cr.bl { left: 6px; bottom: 6px; border-width: 0 0 2px 2px; } .cr.br { right: 6px; bottom: 6px; border-width: 0 2px 2px 0; }
+  .card-glare { position: absolute; inset: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / .38), transparent 55%); opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light; }
+  .card.lift .card-glare { opacity: 1; }
+  .card-live { position: absolute; z-index: 1; left: 28px; bottom: 9px; padding: 2px 6px; font-size: 10px; color: #fff; background: rgb(15 16 32 / .7); }
+  .card-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--blue); }
+  .dark .card-head { color: #cdd5ff; }
+  .card-name { font-size: 17px; font-weight: 600; line-height: 1.2; transform: translateZ(10px); }
+  .card-role { font-size: 13px; opacity: .8; }
+  .card-more { align-self: flex-start; margin-top: auto; padding-top: 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--blue); transition: transform .2s; }
+  .dark .card-more { color: var(--amber); }
+  .card.lift .card-more, .card:focus-visible .card-more { transform: translateX(6px); }
+  .card:focus-visible { outline: none; }
+  .card:focus-visible .card-in { outline: 3px solid var(--red); outline-offset: 3px; }
+  .dark .card:focus-visible .card-in { outline-color: var(--amber); }
+  :global(html.paused) .deck li, :global(html.paused) .card-in { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .deck li, .card-in, .card-img img { transition: none; } .deck li { transform: none; } }
 
   .ar { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
   .ar-qr { width: 128px; padding: 10px; background: #fff; }
@@ -426,19 +471,21 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
   .notes h3 { margin: 0 0 10px; color: var(--blue); font-weight: 500; }
   .notes ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
   .notes li::marker { color: var(--blue); font: 500 12px var(--mono); }
-  .sheets-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); border-top: 1px solid var(--blue); border-left: 1px solid var(--blue); }
-  .ds { display: grid; gap: 10px; width: 100%; height: 100%; padding: 16px; background: none; border: 0; border-right: 1px solid var(--blue); border-bottom: 1px solid var(--blue); text-align: left; cursor: pointer; color: inherit; transition: background-color .2s; }
-  .ds:hover, .ds:focus-visible { background: #fff; }
-  .ds-img { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #ddd; }
-  .ds-img img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.9); transition: transform .4s; }
-  .ds:hover .ds-img img { transform: scale(1.04); }
-  .cr { position: absolute; width: 14px; height: 14px; border: 0 solid #fff; }
-  .cr.tl { left: 6px; top: 6px; border-width: 2px 0 0 2px; } .cr.tr { right: 6px; top: 6px; border-width: 2px 2px 0 0; }
-  .cr.bl { left: 6px; bottom: 6px; border-width: 0 0 2px 2px; } .cr.br { right: 6px; bottom: 6px; border-width: 0 2px 2px 0; }
-  .ds-head { display: flex; justify-content: space-between; color: var(--blue); }
-  .ds-name { font-size: 19px; font-weight: 600; line-height: 1.2; }
-  .ds-row { display: grid; grid-template-columns: 52px 1fr; gap: 8px; font-size: 13px; color: var(--muted); border-top: 1px solid rgb(31 59 216 / .25); padding-top: 6px; }
-  .ds-row .mono { font-size: 10px; color: var(--blue); }
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .filter button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; font: 500 14px var(--tx); color: var(--blue); background: var(--paper); border: 1px solid var(--blue); cursor: pointer; transition: background-color .2s, color .2s; }
+  .filter button span { font-size: 11px; opacity: .75; }
+  .filter button:hover { background: #fff; }
+  .filter button[aria-pressed='true'] { color: #fff; background: var(--blue); }
+  .filter button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .cards { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px 22px; }
+  .cards li[hidden] { display: none; }
+  .card-lg .card-in { padding: 12px 12px 14px; }
+  .card-lg .card-name { font-size: 19px; }
+  .card-row { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: baseline; font-size: 13px; color: var(--muted); border-top: 1px solid rgb(31 59 216 / .25); padding-top: 6px; }
+  .card-row > .mono { font-size: 10px; color: var(--blue); text-transform: uppercase; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips span { padding: 1px 6px; font: 500 11px var(--mono); color: var(--blue); border: 1px solid rgb(31 59 216 / .4); }
+  ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, 1, .4, 1); }
   .bom-t { margin-top: 40px; }
   .bom { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); border-top: 1px solid var(--blue); }
   .bom li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgb(31 59 216 / .25); font-size: 15px; }
@@ -480,6 +527,8 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
     .sheet-body, .spec .sheet-body { width: 100%; }
     .register { padding-top: 64px; }
     .reg-head { grid-template-columns: 1fr; }
+    .deck { overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(var(--gut) * -1); padding-right: var(--gut); }
+    .deck li { flex: 0 0 74%; transform: none; scroll-snap-align: start; }
   }
 </style>
 
@@ -679,6 +728,54 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
     const mm = (v: number) => String(Math.round(v * 0.2645)).padStart(4, '0');
     cur.textContent = `X ${mm(e.clientX)} · Y ${mm(e.clientY + scrollY)} mm`;
   }, { passive: true });
+
+  // Project cards: tilt toward the pointer, glare, loop on hover/focus.
+  const finePtr = matchMedia('(hover: hover) and (pointer: fine)');
+  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+    const vid = el.querySelector<HTMLVideoElement>('video');
+    vid?.addEventListener('playing', () => el.classList.add('playing'));
+    const on = () => {
+      el.classList.add('lift');
+      if (vid && !calm()) { if (!vid.src) vid.src = vid.dataset.src!; vid.play().catch(() => {}); }
+    };
+    const off = () => {
+      el.classList.remove('lift', 'playing');
+      for (const k of ['--rx', '--ry', '--gx', '--gy']) el.style.removeProperty(k);
+      vid?.pause();
+    };
+    el.addEventListener('pointermove', (e) => {
+      if (calm() || !finePtr.matches) return;
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--rx', `${((0.5 - y) * 10).toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${((x - 0.5) * 14).toFixed(2)}deg`);
+      el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+      el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+    });
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
+    el.addEventListener('pointerleave', off);
+    el.addEventListener('focus', on);
+    el.addEventListener('blur', off);
+  });
+
+  // Register filter by world, with a view transition between layouts.
+  const filter = document.querySelector<HTMLElement>('[data-filter]');
+  if (filter) {
+    const fbtns = [...filter.querySelectorAll<HTMLButtonElement>('[data-world]')];
+    const items = [...document.querySelectorAll<HTMLElement>('.cards > li')];
+    const status = document.querySelector<HTMLElement>('[data-filter-status]')!;
+    fbtns.forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      const k = b.dataset.world!;
+      const run = () => {
+        fbtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        items.forEach((li) => (li.hidden = k !== 'all' && li.dataset.world !== k));
+      };
+      const vt = (document as Document & { startViewTransition?: (f: () => void) => unknown }).startViewTransition;
+      if (vt && !calm()) vt.call(document, run); else run();
+      status.textContent = status.dataset.tpl!.replace('{n}', String(items.filter((li) => li.dataset.world === k || k === 'all').length));
+    }));
+  }
 
   // AR
   const arHost = document.querySelector<HTMLElement>('[data-ar-host]')!;
