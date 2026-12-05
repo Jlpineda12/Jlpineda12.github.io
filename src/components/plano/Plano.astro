@@ -68,6 +68,13 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
     <g><circle cx="230" cy="380" r="5" /><path pathLength="1" d="M230 380 L310 420 H392" /><text x="310" y="412">{w.callouts[3]}</text></g>
     <g><circle cx="190" cy="540" r="5" /><path pathLength="1" d="M190 540 L120 580 H8" /><text x="8" y="572">{w.callouts[4]}</text></g>
   </svg>
+  <!-- 2D layer over the 3D drawing: leader lines that follow the model's parts, drawn as you arrive -->
+  <div class="lead" aria-hidden="true" data-lead><svg class="lead-svg"></svg></div>
+  <!-- His 2D self, narrating each sheet -->
+  <div class="narr" aria-hidden="true">
+    <Puppet pose="happy" props live class="narr-pp" />
+    <p class="narr-say" data-say>{w.front.say}</p>
+  </div>
   <div class="fig-card" aria-hidden="true">
     <p><span data-fig-n>00</span> · <b data-fig-name>{w.front.name}</b></p>
     <ul data-fig-lines>{w.front.lines.map((l) => <li>{l}</li>)}</ul>
@@ -75,7 +82,8 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
 </div>
 
 <main id="plano" tabindex="-1">
-  <section class="sheet spec" id="spec" data-ch="0" data-shape="jose" data-n="00" data-name={w.front.name} data-fig={w.front.lines.join('|')} aria-labelledby="spec-t">
+  <section class="sheet spec" id="spec" data-ch="0" data-shape="jose" data-n="00" data-name={w.front.name} data-fig={w.front.lines.join('|')}
+    data-pose={w.front.pose} data-say={w.front.say} aria-labelledby="spec-t">
     <div class="sheet-body">
       <p class="mono kicker">{w.hero.kicker}</p>
       <h1 class="hero-t" id="spec-t">{site.name.first} <em>{site.name.last}</em></h1>
@@ -96,20 +104,34 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
 
   {sheets.map((s, i) => (
     <section class:list={['sheet', { dark: s.dark }]} id={s.id} data-ch={i + 1} data-shape={s.shape} data-dark={s.dark ? '1' : ''}
-      data-n={s.n} data-name={s.fig.name} data-fig={s.fig.lines.join('|')} aria-labelledby={`${s.id}-t`}>
+      data-n={s.n} data-name={s.fig.name} data-fig={s.fig.lines.join('|')} data-notes={JSON.stringify(s.notes ?? [])}
+      data-pose={s.pose} data-say={s.say} aria-labelledby={`${s.id}-t`}>
       <div class="sheet-body">
         <p class="mono kicker"><span class="sheet-n">{s.n}</span> {s.kicker}</p>
         <h2 class="sheet-t" id={`${s.id}-t`}>{s.title}</h2>
         <span class="cota" aria-hidden="true"><b data-mm></b></span>
         <p class="sheet-text">{s.text}</p>
-        <p class="sr-only">{s.fig.name}: {s.fig.lines.join(', ')}.</p>
+        <p class="sr-only">{s.fig.name}: {[...s.fig.lines, ...(s.notes ?? []).map((n) => n[1])].join(', ')}.</p>
         {s.role && <p class="role"><span class="mono">{w.myRole}</span> {s.role}</p>}
         <ul class="tools" role="list">{s.tools.map((t) => <li>{t}</li>)}</ul>
-        {s.note && (
-          <figure class="sketch">
-            <Puppet pose="idea" props live class="sketch-pp" />
-            <figcaption class="mono">{s.note}</figcaption>
-          </figure>
+        {s.note && <p class="note"><span aria-hidden="true">↗</span> {s.note}</p>}
+        {s.shape === 'mesh' && (
+          <div class="modes" role="group" aria-labelledby="modes-l" data-modes={i + 1}>
+            <p class="mono" id="modes-l">{w.modes.label}</p>
+            <div class="modes-btns">
+              {w.modes.items.map((m, k) => (
+                <button type="button" aria-pressed={m.key === 'edges' ? 'true' : 'false'} data-mode={m.key} data-lines={m.lines.join('|')}>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 4h12v12H4z" fill={m.key === 'faces' ? 'currentColor' : 'none'} fill-opacity=".35" stroke="currentColor" stroke-width="1.4" />
+                    {m.key === 'verts' && <rect x="13" y="1" width="6" height="6" fill="currentColor" />}
+                    {m.key === 'edges' && <path d="M16 3v14" stroke="currentColor" stroke-width="3.2" />}
+                  </svg>
+                  <span>{m.name}</span><kbd>{k + 1}</kbd>
+                </button>
+              ))}
+            </div>
+            <p class="modes-hint">{w.modes.hint}</p>
+          </div>
         )}
         {s.id === 'ar' && (
           <div class="ar">
@@ -178,7 +200,7 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
 
   <!-- Sign-off -->
   <section class="sheet dark sign" id="firma" data-ch={sheets.length + 1} data-shape="wave" data-dark="1" data-n={w.sign.n} data-name={w.sign.fig.name}
-    data-fig={w.sign.fig.lines.join('|')} aria-labelledby="firma-t">
+    data-fig={w.sign.fig.lines.join('|')} data-notes={JSON.stringify(w.sign.notes)} data-pose={w.sign.pose} data-say={w.sign.say} aria-labelledby="firma-t">
     <div class="sheet-body">
       <p class="mono kicker"><span class="sheet-n">{w.sign.n}</span> {w.sign.kicker}</p>
       <h2 class="sheet-t" id="firma-t">{w.sign.title}</h2>
@@ -332,9 +354,43 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
   .tools a { min-height: 44px; }
   .tools a:hover { background: rgb(255 255 255 / .12); }
   .sheet:not(.dark) .tools li { color: var(--blue); }
-  .sketch { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; padding: 12px; border: 1px dashed var(--blue); background: rgb(255 255 255 / .5); }
-  .sketch :global(.sketch-pp) { width: 120px; height: auto; }
-  .sketch figcaption { color: var(--muted); text-transform: none; font-size: 13px; letter-spacing: 0; }
+  .note { margin: 0; padding: 10px 12px; border: 1px dashed currentColor; font-size: 14px; max-width: 46ch; }
+  .sheet:not(.dark) .note { color: var(--muted); border-color: var(--blue); background: rgb(255 255 255 / .45); }
+  .note span { color: var(--red); }
+
+  /* Blender-style selection modes */
+  .modes { display: grid; gap: 8px; }
+  .modes > .mono { margin: 0; color: #cdd5ff; }
+  .modes-btns { display: inline-flex; justify-self: start; border: 1px solid #fff; }
+  .modes button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: transparent; color: #fff; border: 0; border-left: 1px solid #fff; font: 500 14px/1 var(--tx); cursor: pointer; transition: background-color .2s, color .2s; }
+  .modes button:first-child { border-left: 0; }
+  .modes button:hover { background: rgb(255 255 255 / .12); }
+  .modes button[aria-pressed='true'] { background: #fff; color: var(--blue); }
+  .modes svg { width: 18px; height: 18px; }
+  .modes kbd { font: 500 10px/1 var(--mono); padding: 3px 5px; border: 1px solid currentColor; opacity: .7; }
+  .modes-hint { margin: 0; font-size: 13px; color: #cdd5ff; }
+
+  /* Leader lines that track the 3D model */
+  .lead { position: absolute; inset: 0 0 64px; pointer-events: none; }
+  .lead-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lead-svg :global(path) { fill: none; stroke: var(--red); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s cubic-bezier(.6, 0, .2, 1); }
+  .lead-svg :global(circle) { fill: var(--red); transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .35s; }
+  .lead :global(.lead-lab) { position: absolute; left: 0; top: 0; padding: 3px 7px; font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; color: var(--red); background: var(--paper2); border: 1px solid currentColor; opacity: 0; transition: opacity .4s .6s; }
+  .lead.show :global(path) { stroke-dashoffset: 0; }
+  .lead.show :global(circle) { transform: none; }
+  .lead.show :global(.lead-lab) { opacity: 1; }
+  .fig.on-dark .lead-svg :global(path) { stroke: var(--amber); }
+  .fig.on-dark .lead-svg :global(circle) { fill: var(--amber); }
+  .fig.on-dark .lead :global(.lead-lab) { color: var(--amber); background: var(--blue2); }
+  :global(html.no-dims) .lead { opacity: 0; }
+
+  /* His 2D self, top-left of the drawing, with a speech bubble */
+  .narr { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 6px; transition: opacity .4s; }
+  .narr :global(.narr-pp) { width: 96px; height: auto; flex: none; }
+  .narr-say { position: relative; margin: 8px 0 0; max-width: 230px; min-height: 2.6em; padding: 8px 11px; font: 500 12px/1.4 var(--mono); color: var(--ink); background: var(--paper2); border: 1px solid var(--blue); }
+  .narr-say::before { content: ''; position: absolute; left: -7px; top: 14px; width: 12px; height: 12px; background: inherit; border-left: 1px solid var(--blue); border-bottom: 1px solid var(--blue); transform: rotate(45deg); }
+  .fig.on-dark .narr-say { color: #fff; background: var(--blue2); border-color: #9fb0ff; }
+  .fig.on-dark .narr-say::before { border-color: #9fb0ff; }
 
   .refs { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid currentColor; }
   .ref { display: grid; grid-template-columns: 52px 76px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; width: 100%; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid currentColor; text-align: left; cursor: pointer; color: inherit; }
@@ -416,6 +472,10 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
     .dims text { font-size: 18px; }
     .fig-card { left: 12px; bottom: 12px; min-width: 0; max-width: 36%; }
     .fig-card ul { font-size: 10px; }
+    .lead { display: none; }
+    .narr { left: 8px; top: 8px; }
+    .narr :global(.narr-pp) { width: 64px; }
+    .narr-say { display: none; }
     .sheet { align-content: start; padding-top: calc(var(--tb) + 42svh + 28px); min-height: 0; padding-bottom: 72px; }
     .sheet-body, .spec .sheet-body { width: 100%; }
     .register { padding-top: 64px; }
@@ -424,7 +484,7 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
 </style>
 
 <script>
-  import type { Chapter } from '../../scripts/particles';
+  import type { Anchor, Chapter } from '../../scripts/particles';
   import { lazyParticles } from '../../scripts/lazy-particles';
   import { trackChapters, pauseButton } from '../../scripts/story';
   import { launchAR, mountViewer } from '../../scripts/ar';
@@ -446,6 +506,75 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
   const verb = document.querySelector<HTMLElement>('[data-cmd-verb]')!.dataset.cmdVerb!;
 
   const pt = lazyParticles(host, chapters, { base, look: 'blueprint', colorful: false });
+
+  // ── Leader lines: labels for the active shape's parts, following them as the model moves ──
+  const notesEl = document.querySelector<HTMLElement>('[data-lead]')!;
+  const narr = document.querySelector<HTMLElement>('.narr')!;
+  const notesSvg = notesEl.querySelector('svg')!;
+  const NS = 'http://www.w3.org/2000/svg';
+  let notes: { id: string; lab: HTMLElement; path: SVGPathElement; dot: SVGCircleElement }[] = [];
+  const buildNotes = (list: [string, string][]) => {
+    notesEl.classList.remove('show');
+    notesEl.querySelectorAll('.lead-lab').forEach((n) => n.remove());
+    notesSvg.replaceChildren();
+    notes = list.map(([id, text]) => {
+      const lab = Object.assign(document.createElement('span'), { className: 'lead-lab', textContent: text });
+      notesEl.append(lab);
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('pathLength', '1');
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('r', '4');
+      notesSvg.append(path, dot);
+      return { id, lab, path, dot };
+    });
+  };
+  pt.onAnchors((pts: Anchor[]) => {
+    if (!notes.length) return;
+    const W = notesEl.clientWidth, H = notesEl.clientHeight;
+    const at = new Map(pts.map((a) => [a.id, a]));
+    const placed = notes.map((n) => {
+      const a = at.get(n.id);
+      if (!a) return null;
+      const left = a.x < W / 2;
+      return { n, a, left, y: Math.max(14, Math.min(H - 14, a.y - 34)), w: n.lab.offsetWidth };
+    }).filter(Boolean) as { n: (typeof notes)[number]; a: Anchor; left: boolean; y: number; w: number }[];
+    // Keep labels on each side from overlapping.
+    // The narrator sits top-left: left labels start below it.
+    const top = narr.offsetTop + narr.offsetHeight - notesEl.offsetTop + 16;
+    for (const side of [true, false]) {
+      const col = placed.filter((q) => q.left === side).sort((p, q) => p.y - q.y);
+      if (side && col[0]) col[0].y = Math.max(col[0].y, top);
+      for (let i = 1; i < col.length; i++) col[i].y = Math.max(col[i].y, col[i - 1].y + 30);
+    }
+    for (const q of placed) {
+      const lx = q.left ? 0 : W - q.w;
+      const edge = q.left ? q.w : W - q.w;
+      const ex = q.a.x + (q.left ? -26 : 26);
+      q.n.lab.style.transform = `translate(${lx}px, ${q.y - 11}px)`;
+      q.n.path.setAttribute('d', `M${q.a.x.toFixed(1)} ${q.a.y.toFixed(1)}L${ex.toFixed(1)} ${q.y.toFixed(1)}H${edge.toFixed(1)}`);
+      q.n.dot.setAttribute('cx', q.a.x.toFixed(1));
+      q.n.dot.setAttribute('cy', q.a.y.toFixed(1));
+    }
+  });
+
+  // ── His 2D self narrates: a pose and a line per sheet ──
+  const say = document.querySelector<HTMLElement>('[data-say]')!;
+  let puppet: { play: (a: never) => void } | null = null;
+  let pose = 'happy';
+  const narrSvg = document.querySelector<SVGSVGElement>('.narr svg[data-puppet]');
+  if (narrSvg) {
+    const go = () => import('../../scripts/puppet').then(({ mountPuppet }) => { puppet = mountPuppet(narrSvg, 'happy') as never; if (pose !== 'happy') puppet!.play(pose as never); });
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 400));
+    if (document.readyState === 'complete') idle(go); else addEventListener('load', () => idle(go), { once: true });
+  }
+  let sayTimer = 0;
+  const speak = (s: string) => {
+    clearInterval(sayTimer);
+    if (calm()) { say.textContent = s; return; }
+    let i = 0;
+    say.textContent = '';
+    sayTimer = window.setInterval(() => { say.textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(sayTimer); }, 24);
+  };
 
   // The command line types what the plotter is doing.
   let typing = 0;
@@ -473,7 +602,37 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
     sheetEl.textContent = el.dataset.n!;
     navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === el.id)));
     type(`${verb} ${el.dataset.n} · ${el.dataset.name!.toUpperCase()}`);
+    buildNotes(JSON.parse(el.dataset.notes || '[]'));
+    if (el.dataset.pose) { pose = el.dataset.pose; puppet?.play(pose as never); }
+    if (el.dataset.say) speak(el.dataset.say);
+  }, 0.5, (p, a) => {
+    // Annotations draw in once the model has settled on this sheet, and pull back while it rebuilds.
+    notesEl.classList.toggle('show', Math.abs(p - a) < 0.2);
   });
+
+  // ── Blender-style selection modes on the modelling sheet ──
+  const modes = document.querySelector<HTMLElement>('[data-modes]');
+  if (modes) {
+    const ch = Number(modes.dataset.modes);
+    const btns = [...modes.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const sheet = modes.closest<HTMLElement>('[data-ch]')!;
+    const pick = (b: HTMLButtonElement) => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      pt.variant(ch, `mesh-${b.dataset.mode}`);
+      sheet.dataset.fig = b.dataset.lines!;
+      if (active === ch) {
+        figLines.replaceChildren(...b.dataset.lines!.split('|').map((l) => Object.assign(document.createElement('li'), { textContent: l })));
+        card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+        type(`${verb} ${sheet.dataset.n} · ${b.textContent!.replace(/\d/g, '').trim().toUpperCase()}`);
+      }
+    };
+    btns.forEach((b) => b.addEventListener('click', () => pick(b)));
+    addEventListener('keydown', (e) => {
+      if (active !== ch || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest?.('input, textarea, select, [contenteditable], dialog')) return;
+      const b = btns[Number(e.key) - 1];
+      if (b) pick(b);
+    });
+  }
 
   // The figure steps aside while the register (a full-width grid) is on screen.
   new IntersectionObserver(([e]) => {
@@ -520,15 +679,6 @@ const roleOf = (p: (typeof projects)[number]) => (p.solo ? w.solo : p.role.join(
     const mm = (v: number) => String(Math.round(v * 0.2645)).padStart(4, '0');
     cur.textContent = `X ${mm(e.clientX)} · Y ${mm(e.clientY + scrollY)} mm`;
   }, { passive: true });
-
-  // 2D sketch puppet
-  const sketch = document.querySelector<SVGSVGElement>('.sketch svg[data-puppet]');
-  if (sketch) new IntersectionObserver(async ([e], o) => {
-    if (!e.isIntersecting) return;
-    o.disconnect();
-    const { mountPuppet } = await import('../../scripts/puppet');
-    mountPuppet(sketch, 'idea');
-  }, { rootMargin: '200px' }).observe(sketch);
 
   // AR
   const arHost = document.querySelector<HTMLElement>('[data-ar-host]')!;

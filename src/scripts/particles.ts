@@ -24,12 +24,16 @@ export type Particles = {
   set: (p: number) => void; // 0 … chapters-1, fractional while flying between two
   align: (x: number) => void; // where he stands: 0 centre, ±1 moves him half the canvas width
   poke: () => void; // a burst
+  variant: (chapter: number, key: string) => void; // rebuild one chapter as another view of it (e.g. 'mesh-verts')
+  onAnchors: (cb: (pts: Anchor[]) => void) => void; // screen positions of the active shape's named parts, every frame
   ready: Promise<void>;
 };
+export type Anchor = { id: string; x: number; y: number };
 
 // col: his texture colour per particle (-1 where a particle isn't part of him).
 // tone: 0 ink, 1 accent, 2 dark, 3 faint (hidden lines).
-type Cloud = { pos: Float32Array; col: Float32Array | null; tone?: Uint8Array };
+// colorful: show his real texture colours even in a one-ink look. anchors: named parts, for annotations.
+type Cloud = { pos: Float32Array; col: Float32Array | null; tone?: Uint8Array; colorful?: boolean; anchors?: Record<string, Vector3> };
 const TAU = Math.PI * 2;
 
 export function mountParticles(host: HTMLElement, chapters: Chapter[], opts: { base: string; look: Look; count?: number; colorful?: boolean }): Particles {
@@ -137,7 +141,7 @@ export function mountParticles(host: HTMLElement, chapters: Chapter[], opts: { b
     const pal = tones(ch);
     const bg = new Color(ch.bg ?? '#ffffff');
     const col = c?.col;
-    const colorful = opts.colorful ?? look !== 'blueprint';
+    const colorful = c?.colorful ?? opts.colorful ?? look !== 'blueprint';
     const mixBg = (m: Color, w: number, i: number) => {
       out[i * 3] = bg.r + (m.r - bg.r) * w; out[i * 3 + 1] = bg.g + (m.g - bg.g) * w; out[i * 3 + 2] = bg.b + (m.b - bg.b) * w;
     };
@@ -186,7 +190,7 @@ export function mountParticles(host: HTMLElement, chapters: Chapter[], opts: { b
     uniforms.uGrid.value = Math.round(Math.max(4, Math.min(9, h / 120)) * pr);
     uniforms.uSize.value = (look === 'neon' ? 7 : 4.2) * (h / 800) * dist * pr;
   };
-  new ResizeObserver(resize).observe(host);
+  new ResizeObserver(() => { resize(); kick(); }).observe(host);
   resize();
 
   // Pointer → a point on the z=0 plane, which the particles shy away from.
@@ -205,6 +209,25 @@ export function mountParticles(host: HTMLElement, chapters: Chapter[], opts: { b
   // Run only while visible.
   let visible = false;
   let raf = 0;
+  // A rebuild between two views of the same chapter (tween ≥ 0 while it runs).
+  let tween = -1, tweenP = 0;
+  const extras: Record<string, Cloud> = {};
+  let pending: [number, string] | null = null;
+  let anchorCb: ((pts: Anchor[]) => void) | null = null;
+  let hadAnchors = false;
+  const tmp = new Vector3();
+  const emitAnchors = () => {
+    if (!anchorCb) return;
+    const c = clouds[Math.round(p)];
+    if (!c?.anchors) { if (hadAnchors) anchorCb([]); hadAnchors = false; return; }
+    hadAnchors = true;
+    const w = host.clientWidth, h = host.clientHeight;
+    points.updateMatrixWorld();
+    anchorCb(Object.entries(c.anchors).map(([id, v]) => {
+      tmp.copy(v).applyMatrix4(points.matrixWorld).project(camera);
+      return { id, x: (tmp.x * 0.5 + 0.5) * w, y: (-tmp.y * 0.5 + 0.5) * h };
+    }));
+  };
   let last = performance.now();
   const loop = (now: number) => {
     raf = 0;
@@ -219,8 +242,14 @@ export function mountParticles(host: HTMLElement, chapters: Chapter[], opts: { b
     burst = Math.max(0, burst - dt * 1.6);
     uniforms.uBurst.value = calm ? 0 : Math.sin(Math.min(1, burst) * Math.PI) * 0.6;
     uniforms.uMouseR.value = calm || !fine ? 0 : 0.32;
+    if (tween >= 0) {
+      tween = Math.min(1, tween + dt / 1.3);
+      uniforms.uT.value = tween;
+      if (tween >= 1) { tween = -1; apply(); }
+    }
     renderer.render(scene, camera);
-    if (visible && !document.hidden && (!calm || burst > 0)) raf = requestAnimationFrame(loop);
+    emitAnchors();
+    if (visible && !document.hidden && (!calm || burst > 0 || tween >= 0)) raf = requestAnimationFrame(loop);
   };
   const kick = () => { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }).observe(host);
@@ -244,14 +273,38 @@ export function mountParticles(host: HTMLElement, chapters: Chapter[], opts: { b
     const yOf = (c: Cloud) => { for (let i = 0; i < N; i++) rnd[i * 4 + 3] = 0.7 * (1 - Math.min(1, Math.max(0, c.pos[i * 3 + 1] / 1.85))) + 0.3 * rnd[i * 4]; };
     yOf(char.jose);
     for (const ch of chapters) clouds.push(char[ch.shape] ?? makeShape(ch.shape, N, char));
+    Object.assign(extras, char);
     host.classList.add('pt-ready');
+    if (pending) { const [i, k] = pending; if (extras[k]) clouds[i] = extras[k]; }
     apply();
   })();
 
+  const variant = (i: number, key: string) => {
+    if (!clouds.length) { pending = [i, key]; return; }
+    const next = extras[key], cur = clouds[i];
+    if (!next || !cur || cur === next) return;
+    clouds[i] = next;
+    seg = -1;
+    if (still() || Math.abs(p - i) > 0.5) { apply(); return; }
+    // Fly from what's on screen into the new view.
+    pos.set(cur.pos); to.set(next.pos);
+    tint(cur, chapters[i], cFrom); tint(next, chapters[i], cTo);
+    for (const n of ['position', 'aTo', 'aColFrom', 'aColTo']) (geo.getAttribute(n) as BufferAttribute).needsUpdate = true;
+    tween = 0; tweenP = p;
+    kick();
+  };
+
   return {
-    set: (v) => { p = Math.max(0, Math.min(chapters.length - 1, v)); apply(); },
+    set: (v) => {
+      p = Math.max(0, Math.min(chapters.length - 1, v));
+      if (tween >= 0 && Math.abs(p - tweenP) < 0.06) return; // a nudge doesn't cut a rebuild short
+      tween = -1;
+      apply();
+    },
     align: (x) => { alignX = x; kick(); },
     poke: () => { burst = 1; kick(); },
+    variant,
+    onAnchors: (cb) => { anchorCb = cb; kick(); },
     ready,
   };
 }
@@ -267,7 +320,7 @@ async function sampleCharacter(base: string, n: number, want: Set<Shape>): Promi
   const mixer = new AnimationMixer(model);
   const clips = [...gltf.animations, ...buildClips(model, mixer, gltf.animations)];
 
-  const meshes: { m: SkinnedMesh; px: Uint8ClampedArray | null; w: number; h: number; color: Color }[] = [];
+  const meshes: { m: SkinnedMesh; name: string; px: Uint8ClampedArray | null; w: number; h: number; color: Color }[] = [];
   model.traverse((o: Object3D) => {
     const m = o as SkinnedMesh;
     if (!(m as unknown as Mesh).isMesh) return;
@@ -281,7 +334,7 @@ async function sampleCharacter(base: string, n: number, want: Set<Shape>): Promi
       cx.drawImage(img, 0, 0, w, h);
       px = cx.getImageData(0, 0, w, h).data;
     }
-    meshes.push({ m, px, w, h, color: mat.color.clone() });
+    meshes.push({ m, name: `${m.name}|${m.parent?.name ?? ''}`, px, w, h, color: mat.color.clone() });
   });
 
   const pose = (clipName: string | null, t: number) => {
@@ -324,6 +377,22 @@ async function sampleCharacter(base: string, n: number, want: Set<Shape>): Promi
       total += area; areas.push(total); tris.push({ mi, a, b, c });
     }
   });
+  // Colour from his texture at a spot of a triangle.
+  const colorAt = (t: { mi: number; a: number; b: number; c: number }, u: number, v: number, out: Float32Array, i: number) => {
+    const mesh = meshes[t.mi];
+    const uv = mesh.m.geometry.attributes.uv;
+    if (mesh.px && uv) {
+      const w = 1 - u - v;
+      const U = uv.getX(t.a) * w + uv.getX(t.b) * u + uv.getX(t.c) * v;
+      const V = uv.getY(t.a) * w + uv.getY(t.b) * u + uv.getY(t.c) * v;
+      const x = Math.min(mesh.w - 1, Math.max(0, Math.floor((U - Math.floor(U)) * mesh.w)));
+      const y = Math.min(mesh.h - 1, Math.max(0, Math.floor((V - Math.floor(V)) * mesh.h)));
+      const o = (y * mesh.w + x) * 4;
+      out[i * 3] = mesh.px[o] / 255; out[i * 3 + 1] = mesh.px[o + 1] / 255; out[i * 3 + 2] = mesh.px[o + 2] / 255;
+    } else {
+      out[i * 3] = mesh.color.r; out[i * 3 + 1] = mesh.color.g; out[i * 3 + 2] = mesh.color.b;
+    }
+  };
   const pick = new Uint32Array(n);
   const bary = new Float32Array(n * 2);
   const col = new Float32Array(n * 3);
@@ -335,21 +404,7 @@ async function sampleCharacter(base: string, n: number, want: Set<Shape>): Promi
     let u = Math.random(), v = Math.random();
     if (u + v > 1) { u = 1 - u; v = 1 - v; }
     bary[i * 2] = u; bary[i * 2 + 1] = v;
-    // Colour from his texture at that spot.
-    const t = tris[lo];
-    const mesh = meshes[t.mi];
-    const uv = mesh.m.geometry.attributes.uv;
-    if (mesh.px && uv) {
-      const w = 1 - u - v;
-      const U = uv.getX(t.a) * w + uv.getX(t.b) * u + uv.getX(t.c) * v;
-      const V = uv.getY(t.a) * w + uv.getY(t.b) * u + uv.getY(t.c) * v;
-      const x = Math.min(mesh.w - 1, Math.max(0, Math.floor((U - Math.floor(U)) * mesh.w)));
-      const y = Math.min(mesh.h - 1, Math.max(0, Math.floor((V - Math.floor(V)) * mesh.h)));
-      const o = (y * mesh.w + x) * 4;
-      col[i * 3] = mesh.px[o] / 255; col[i * 3 + 1] = mesh.px[o + 1] / 255; col[i * 3 + 2] = mesh.px[o + 2] / 255;
-    } else {
-      col[i * 3] = mesh.color.r; col[i * 3 + 1] = mesh.color.g; col[i * 3 + 2] = mesh.color.b;
-    }
+    colorAt(tris[lo], u, v, col, i);
   }
   const evaluate = (posed: ReturnType<typeof pose>): Cloud => {
     const out = new Float32Array(n * 3);
@@ -367,15 +422,62 @@ async function sampleCharacter(base: string, n: number, want: Set<Shape>): Promi
     return [new Vector3().fromArray(P, t.a * 3), new Vector3().fromArray(P, t.b * 3), new Vector3().fromArray(P, t.c * 3)];
   });
   const out: Record<string, Cloud> = { jose };
-  if (want.has('wave')) out.wave = evaluate(pose('Hello', 0.55));
+  // GLTFLoader drops the dots from node names (hand.R → handR).
+  const boneAt = (name: string) => (model.getObjectByName(name) ?? model.getObjectByName(name.replace(/\./g, '')))?.getWorldPosition(new Vector3()) ?? new Vector3();
+  if (want.has('wave')) {
+    out.wave = evaluate(pose('Hello', 0.55));
+    const l = boneAt('hand.L'), r = boneAt('hand.R');
+    out.wave.anchors = { hand: (l.y > r.y ? l : r).add(new Vector3(0, 0.08, 0)) };
+  }
   if (want.has('mesh')) {
-    // His topology, in the rest pose.
     // His topology, close up: chest and head at a three-quarter angle, big enough to read every edge loop.
+    // Three views of it, like Blender's selection modes: vertices, edges and (textured) faces.
     const bust = new Matrix4().makeTranslation(0, 0.02, 0).multiply(new Matrix4().makeScale(2.35, 2.35, 2.35))
       .multiply(new Matrix4().makeRotationY(-0.5)).multiply(new Matrix4().makeTranslation(0, -1.06, 0));
-    const tri = triangles(rest).filter(([a, b, c]) => a.y + b.y + c.y > 3 * 1.06);
-    tri.forEach((t) => t.forEach((v) => v.applyMatrix4(bust)));
-    out.mesh = { col: null, ...sampleSegs(meshSegs(tri), n, 0.002) };
+    const all = triangles(rest);
+    const keep: number[] = [];
+    all.forEach((t, k) => { if (t[0].y + t[1].y + t[2].y > 3 * 1.06) keep.push(k); });
+    const tri = keep.map((k) => all[k].map((v) => v.applyMatrix4(bust)) as [Vector3, Vector3, Vector3]);
+    const e1 = new Vector3(), e2 = new Vector3();
+    const front = tri.map(([a, b, c]) => e1.subVectors(b, a).cross(e2.subVectors(c, a)).z > 0);
+    const part = (re: RegExp) => tri.filter((_, j) => re.test(meshes[tris[keep[j]].mi].name)).flat();
+    const centre = (vs: Vector3[]) => vs.reduce((s, v) => s.add(v), new Vector3()).divideScalar(Math.max(1, vs.length));
+    const hair = part(/Cabello/), shirt = part(/Camisa/);
+    const anchors = {
+      glasses: centre(part(/Gafas/)),
+      hair: hair.length ? hair.reduce((a, v) => (v.y > a.y ? v : a)).clone() : new Vector3(0, 1.8, 0),
+      shirt: shirt.length ? shirt.reduce((a, v) => (v.x - v.y < a.x - a.y ? v : a)).clone() : new Vector3(-0.5, 0.2, 0),
+    };
+    const edges: Cloud = { col: null, ...sampleSegs(meshSegs(tri), n, 0.002), anchors };
+    // Vertices: every vertex facing you as a crisp dot, over a faint wireframe.
+    const uniq = new Map<string, Vector3>();
+    tri.forEach((t, j) => { if (front[j]) t.forEach((v) => uniq.set(`${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)}`, v)); });
+    const vs = [...uniq.values()];
+    const nv = Math.floor(n * 0.6);
+    const vp = new Float32Array(nv * 3);
+    for (let i = 0; i < nv; i++) {
+      const v = vs[i % vs.length];
+      vp[i * 3] = v.x + (Math.random() - 0.5) * 0.009; vp[i * 3 + 1] = v.y + (Math.random() - 0.5) * 0.009; vp[i * 3 + 2] = v.z + (Math.random() - 0.5) * 0.009;
+    }
+    const verts: Cloud = { ...join(toned(vp, 0), sampleSegs(meshSegs(tri, 3), n - nv, 0.002)), anchors };
+    // Faces: his surface with the real colours of his texture.
+    const fk = keep.filter((_, j) => front[j]), ft = tri.filter((_, j) => front[j]);
+    const acc: number[] = [];
+    let tot = 0;
+    ft.forEach(([a, b, c]) => { tot += e1.subVectors(b, a).cross(e2.subVectors(c, a)).length() / 2; acc.push(tot); });
+    const fp = new Float32Array(n * 3), fc = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const r = Math.random() * tot;
+      let lo = 0, hi = acc.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (acc[mid] < r) lo = mid + 1; else hi = mid; }
+      let u = Math.random(), v = Math.random();
+      if (u + v > 1) { u = 1 - u; v = 1 - v; }
+      const [a, b, c] = ft[lo], w = 1 - u - v;
+      fp[i * 3] = a.x * w + b.x * u + c.x * v; fp[i * 3 + 1] = a.y * w + b.y * u + c.y * v; fp[i * 3 + 2] = a.z * w + b.z * u + c.z * v;
+      colorAt(tris[fk[lo]], u, v, fc, i);
+    }
+    const faces: Cloud = { pos: fp, col: fc, colorful: true, anchors };
+    Object.assign(out, { mesh: edges, 'mesh-edges': edges, 'mesh-verts': verts, 'mesh-faces': faces });
   }
   if (want.has('run') || want.has('rig')) {
     const runPose = pose('Anim_Corriendo_SpiderVerse', 0.3);
@@ -395,6 +497,7 @@ async function sampleCharacter(base: string, n: number, want: Set<Shape>): Promi
         sampleSegs(bs, nb, 0.002),
         sampleSegs(joints, n - ghost - nb, 0.002),
       );
+      out.rig.anchors = { head: boneAt('head').add(new Vector3(0, 0.2, 0)), hand: boneAt('hand.R'), pelvis: boneAt('pelvis'), foot: boneAt('foot.L') };
     }
   }
   return out;
@@ -554,7 +657,7 @@ export function meshSegs(tris: [Vector3, Vector3, Vector3][], tone = 0): Seg[] {
     }
   }
   // Tiny edges (dense details like the glasses) get fewer points, so they don't clot.
-  return [...seen.values()].filter((s) => s[3]).map((s) => { s[3] = Math.min(1, s[0].distanceTo(s[1]) / 0.045); return s; });
+  return [...seen.values()].filter((s) => s[3]).map((s) => { s[3] = Math.min(1, (s[0].distanceTo(s[1]) / 0.05) ** 2); return s; });
 }
 
 // His rig: Blender-style octahedral bones between joints, joints circled in the accent colour.
@@ -625,12 +728,12 @@ function makeShape(shape: Shape, n: number, char: Record<string, Cloud>): Cloud 
         ...loop(ring(x, -0.04, 0.058), 0.12, 0, m), ...loop(ring(x, -0.04, 0.032), 0.12, 0, m),
         [V(x - 0.058, -0.04, 0.055, m), V(x - 0.058, -0.04, 0.12, m), 0], [V(x + 0.058, -0.04, 0.055, m), V(x + 0.058, -0.04, 0.12, m), 0],
       ];
-      return segs([
+      return { anchors: { dpad: V(-0.36, 0.03, 0.055, m), stick: V(0.16, -0.04, 0.12, m), buttons: V(0.45, 0.03, 0.055, m) }, ...segs([
         ...edges(plate(b, 0.11), m),
         ...stick(-0.16), ...stick(0.16),
         ...[-1, 1].flatMap((s) => edges(plate(rrect(new Outline(), 0.24, 0.06, 0.03, s * 0.42, 0.265), 0.07), mul(m, M(0, 0, -0.012)), { back: (z) => z < -0.03 })),
         ...dim(V(-0.66, -0.56, 0.055), V(0.66, -0.56, 0.055), m),
-      ]);
+      ]) };
     }
     case 'visor': {
       // A standalone VR headset: front shell, sensors, facial interface, lenses and the strap.
@@ -640,7 +743,8 @@ function makeShape(shape: Shape, n: number, char: Record<string, Cloud>): Cloud 
         const a = new Vector3(dx, 0.2, -0.1), b = new Vector3(dx, 0.5, -0.42), q = new Vector3(dx, 0.04, -0.67);
         return a.multiplyScalar((1 - t) ** 2).addScaledVector(b, 2 * t * (1 - t)).addScaledVector(q, t * t);
       }, 40, 3, m, 0.7);
-      return segs([
+      const sa = Math.PI * 0.62;
+      return { anchors: { sensor: V(-0.3, 0.12, 0.112, m), lens: V(0.16, -0.05, -0.13, m), strap: V(0.4 * Math.cos(sa), 0.035, -0.05 - 0.62 * Math.sin(sa), m) }, ...segs([
         ...edges(plate(rrect(new Outline(), 0.8, 0.44, 0.17), 0.22), m),
         ...[[0.4, 0], [-0.4, 0], [0, 0.22], [0, -0.22]].map(([x, y]) => [V(x, y, 0.11, m), V(x, y, -0.11, m), 0, 1] as Seg),
         ...loop(rrect(new Path(), 0.7, 0.34, 0.12), 0.111, 0, m, 0.5),
@@ -650,7 +754,7 @@ function makeShape(shape: Shape, n: number, char: Record<string, Cloud>): Cloud 
         ...loop(ring(-0.16, 0, 0.09), -0.13, 3, m, 0.7), ...loop(ring(0.16, 0, 0.09), -0.13, 3, m, 0.7),
         ...strap(0.035), ...strap(-0.035), ...top(0.03), ...top(-0.03),
         ...dim(V(-0.4, -0.31, 0.11), V(0.4, -0.31, 0.11), m),
-      ]);
+      ]) };
     }
     case 'phone': {
       // A phone with an augmented layer floating over it: anchor rings and a cube.
@@ -682,7 +786,8 @@ function makeShape(shape: Shape, n: number, char: Record<string, Cloud>): Cloud 
         [foot.clone().add(V(-0.07, 0, 0)), foot.clone().add(V(0.07, 0, 0)), 1], [foot.clone().add(V(0, 0, -0.07)), foot.clone().add(V(0, 0, 0.07)), 1],
         ...corners.flatMap((p, i) => dashed(p, ringPts[(i + 2) % 4], 1, 16, 0.6)),
       ], n - k);
-      return join({ pos, col: jose.col ? col : undefined, tone: new Uint8Array(k) }, rest);
+      return { ...join({ pos, col: jose.col ? col : undefined, tone: new Uint8Array(k) }, rest),
+        anchors: { phone: V(0.2, 0.3, 0.03, m), head: foot.clone().add(V(0, 1.62 * S, 0)), anchor: foot.clone().add(V(0.36, 0, 0.12)) } };
     }
     case 'code': {
       // An editor window: title bar, code lines, and </> set in the middle.
@@ -699,7 +804,8 @@ function makeShape(shape: Shape, n: number, char: Record<string, Cloud>): Cloud 
         ...[0, 1, 2].flatMap((i) => loop(ring(-0.66 + i * 0.07, 0.455, 0.02), 0.026, i ? 0 : 1, m)),
         ...code,
       ], share(0.7));
-      return join(lines, toned(text('</>', n - share(0.7), 1.25, 0.15, '700 170px ui-monospace, Menlo, monospace', 0, mul(m, M(0, 0, 0.026)), 0.01), 0));
+      return { ...join(lines, toned(text('</>', n - share(0.7), 1.25, 0.15, '700 170px ui-monospace, Menlo, monospace', 0, mul(m, M(0, 0, 0.026)), 0.01), 0)),
+        anchors: { window: V(-0.66, 0.455, 0.026, m), glyph: V(0.28, 0.2, 0.026, m), logic: V(0.05, -0.24, 0.026, m) } };
     }
     case 'name': return { col: null, pos: text('JLP', n, 1.9, 0.92, '400 210px Silkscreen, "Changa One", ui-monospace, monospace') };
     case 'pen': {
@@ -711,7 +817,7 @@ function makeShape(shape: Shape, n: number, char: Record<string, Cloud>): Cloud 
         tip.x - 0.95 * (1 - t), tip.y + 0.075 * Math.sin(t * TAU * 1.5 + k * 0.4) + (k - 1) * 0.014 + 0.012 * Math.sin(t * 37 + k), 0,
       ), 90, k ? 3 : 0, undefined, k ? 0.6 : 1));
       const o = new Vector3(tip.x - 0.52, tip.y + 0.44, 0);
-      return segs([
+      return { anchors: { tip: tip.clone(), eraser: V(0, 0.7, 0, f), circle: o.clone().add(V(0.16, 0.16, 0)) }, ...segs([
         ...edges(new CylinderGeometry(0.055, 0.055, 0.8, 6, 1), mul(f, M(0, 0.15, 0)), hex),
         ...edges(new ConeGeometry(0.055, 0.17, 6, 1), mul(f, M(0, -0.335, 0, Math.PI)), hex),
         ...edges(new ConeGeometry(0.019, 0.055, 6, 1), mul(f, M(0, -0.3925, 0, Math.PI)), { ...hex, tone: 1 }),
@@ -722,7 +828,7 @@ function makeShape(shape: Shape, n: number, char: Record<string, Cloud>): Cloud 
         ...curve((t) => new Vector3(o.x + Math.cos(t * TAU) * 0.22, o.y + Math.sin(t * TAU) * 0.22, 0), 80, 1, undefined, 0.7).filter((_, i) => i % 3 !== 2),
         [o.clone().add(V(-0.05, 0, 0)), o.clone().add(V(0.05, 0, 0)), 1], [o.clone().add(V(0, -0.05, 0)), o.clone().add(V(0, 0.05, 0)), 1],
         ...dashed(V(tip.x - 1.0, tip.y - 0.14, 0), V(tip.x + 0.1, tip.y - 0.14, 0), 3, 26, 0.6),
-      ]);
+      ]) };
     }
     case 'cube': {
       // A wireframe cube with its vertices lit up, like an edit-mode viewport.

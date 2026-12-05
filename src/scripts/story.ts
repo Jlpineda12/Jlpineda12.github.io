@@ -1,6 +1,6 @@
 // Scroll position → a continuous chapter index. Chapter i is "on" when its centre crosses the
 // middle of the viewport; between two centres the value runs from i to i+1.
-export function trackChapters(els: HTMLElement[], cb: (p: number, active: number) => void, anchor = 0.5) {
+export function trackChapters(els: HTMLElement[], cb: (p: number, active: number) => void, anchor = 0.5, each?: (p: number, active: number) => void) {
   let centres: number[] = [];
   const measure = () => {
     centres = els.map((el) => {
@@ -21,6 +21,7 @@ export function trackChapters(els: HTMLElement[], cb: (p: number, active: number
       }
     }
     cb(p, Math.round(p));
+    each?.(p, Math.round(p));
   };
   const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
   measure();
